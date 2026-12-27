@@ -93,8 +93,20 @@
           ".write": "auth != null && (auth.uid === '0uEnZpURmUhm8kqRhSLUeOrqyHI2' || (auth.uid === $uid && !newData.exists()))",
           "r": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500" },
           "g": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 20" },
+          "k": { ".validate": "newData.isString() && newData.val().length < 100" },
+          "t": { ".validate": "newData.isString() && newData.val().length <= 140" },
           "$other": { ".validate": false }
         }
+      }
+    },
+    "on": {
+      ".read": "auth != null && auth.uid === '0uEnZpURmUhm8kqRhSLUeOrqyHI2'",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 14" },
+        "m": { ".validate": "newData.isNumber()" },
+        "t": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
       }
     }
   }
