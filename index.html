@@ -392,17 +392,17 @@ function pairs(){const c=mix([..."🍕🚀🐱🎸⚽🌵🍩👑".matchAll(/./g
 frame(`<div class="grid">${c.map((_,i)=>`<button data-g="c${i}">❓</button>`).join("")}</div>`);const cell=i=>app.querySelector(`[data-g="c${i}"]`);info("⏱️ 60");
 gc=i=>{i=+i;if(open.length>1||open.includes(i)||got.includes(i))return;open.push(i);cell(i).textContent=c[i];cell(i).className="up";if(open.length<2)return;const[a,b]=open;if(c[a]==c[b]){got.push(a,b);open=[];snd([660,880]);if(got.length==16){score=t;end("כל הזוגות!")}}else setTimeout(()=>{if(gid!=6)return;cell(a).textContent=cell(b).textContent="❓";cell(a).className=cell(b).className="";open=[]},600)};
 gt=setInterval(()=>{if(paused||document.hidden)return;info("⏱️ "+ --t);if(!t){gc=null;end("נגמר הזמן.")}},1000)}
-function open(i){stop();clearInterval(timer);n=null;gid=i;score=0;hp=3;[shooter,shooter,shooter,snake,word,merge,pairs][i]()}
+function openGame(i){stop();clearInterval(timer);n=null;gid=i;score=0;hp=3;[shooter,shooter,shooter,snake,word,merge,pairs][i]()}
 app.onclick=(f=>e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.g;if(!g)return f(e);
 if(g=="exit"){stop();tab="arc";return home()}
-if(g.startsWith("open"))return open(+g.slice(4));
+if(g.startsWith("open"))return openGame(+g.slice(4));
 if(g=="shot")return gc&&gc(b);
 if(g[0]=="d")return kh&&kh(...g.slice(1).split(",").map(Number));
 if(gc)gc(g.slice(1))})(app.onclick);
 if(window.addEventListener)window.addEventListener("keydown",e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d&&kh){e.preventDefault();kh(...d)}
 if(gid==4&&gc){if(/^[א-ת]$/.test(e.key))gc(e.key);if(e.key=="Backspace")gc("<");if(e.key=="Enter"){e.preventDefault();gc("!")}}});
 home=(f=>()=>{f();fx("turn",600)})(home);
-open=(f=>i=>{f(i);fx("turn",600)})(open);
+openGame=(f=>i=>{f(i);fx("turn",600)})(openGame);
 if(document.addEventListener)document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--ry",((e.clientX-r.left)/r.width-.5)*28+"deg");c.style.setProperty("--rx",(.5-(e.clientY-r.top)/r.height)*28+"deg")});
 function sweep(a,b,d,type,v,at=0){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(bus());o.start(t);o.stop(t+d)}
 function noise(d,a,b,v,at=0){const src=ac.createBufferSource(),buf=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=buf.getChannelData(0),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+at;for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;src.buffer=buf;f.type="bandpass";f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f).connect(g).connect(bus());src.start(t)}
@@ -848,7 +848,7 @@ S.cam=(y,p,d)=>{yaw=y;pitch=p;if(d)dist=d;lookT=9};S.block=block;S.time=v=>left=
 function foot(r){try{if(!ac)return;noise(.05,r?900:600,200,r?.11:.07)}catch(e){}}
 const KEY={ArrowLeft:"ql",ArrowRight:"qr",ArrowUp:"u",ArrowDown:"d",KeyA:"l",KeyD:"r",KeyW:"u",KeyS:"d",Space:"f",KeyE:"e",ShiftLeft:"run",ShiftRight:"run",KeyQ:"q",KeyH:"h"};
 if(window.addEventListener)for(const t of ["keydown","keyup"])window.addEventListener(t,e=>{if(gid==7&&S&&S.key&&S.key(e)){e.preventDefault();return}if(gid==7&&document.body.classList.contains("ingame")&&gc&&KEY[e.code]){e.preventDefault();const k=KEY[e.code],down=t=="keydown";if(down&&!e.repeat&&"efqh".includes(k))gc(k.toUpperCase());held[k]=down}});
-open=(f=>i=>{held={};if(i!=7)return f(i);stop();clearInterval(timer);n=null;gid=7;score=0;mall();fx("turn",600)})(open);
+openGame=(f=>i=>{held={};if(i!=7)return f(i);stop();clearInterval(timer);n=null;gid=7;score=0;mall();fx("turn",600)})(openGame);
 const QUEST=[["play","לסיים 3 משחקי ארקייד",3],["groups","למצוא 6 קבוצות במה הקשר?",6],["points","לצבור 30 נקודות בארקייד",30]];
 const tickets=k=>{D.bonus=(D.bonus||0)+k};
 function daySync(){const d=today();if(D.seen==d)return;D.streak=D.seen==new Date(Date.now()-864e5).toLocaleDateString("he-IL")?(D.streak||0)+1:1;D.seen=d;D.q={};D.spun=0;tickets(Math.min(D.streak,7));save()}
@@ -1031,7 +1031,7 @@ app.onclick=(f=>e=>{const b=e.target.closest("button"),a=b&&b.dataset.a;if(a=="v
 if(a&&/^hp\d/.test(a))return help(+a.slice(2));if(a=="how9")return help(9);if(b&&b.dataset.g=="how")return help(gid);
 if(a=="tip"){tipI=(tipI+1)%TIPS.length;$("tip").textContent=TIPS[tipI];snd([500]);return}
 if(a&&a.startsWith("gfx")){D.gfx=+a[3];save();return home()}if(a&&a.startsWith("sen")){D.sens=+a.slice(3);save();return home()}f(e)})(app.onclick);
-open=(f=>i=>{if(i==8){stop();clearInterval(timer);n=null;gid=8;score=0;runMenu();fx("turn",600)}else f(i);firstHelp(i)})(open);
+openGame=(f=>i=>{if(i==8){stop();clearInterval(timer);n=null;gid=8;score=0;runMenu();fx("turn",600)}else f(i);firstHelp(i)})(openGame);
 start=(f=>i=>{f(i);firstHelp(9)})(start);
 home=(f=>()=>{document.body.classList.remove("ingame");f();if(tab=="arc"&&app.dataset.go&&!zs.length)setTimeout(()=>{heroShots();const c=$("crew");if($("crew2")&&zs[10])$("crew2").innerHTML=`<img alt="" src="${zs[10]}">`;if(c&&zs.length)c.innerHTML=[4,7,3,1,8,5].map(i=>`<img alt="" src="${zs[i]}">`).join("")},350)})(home);
 /* ===== Accounts, cloud save, leaderboards, rooms (Firebase Realtime Database) ===== */
@@ -1152,7 +1152,7 @@ $("d0").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-d]");
 let was=true,endAt=0;draw();gt=setInterval(()=>{if(NET!==N_)return clearInterval(gt);const w=N_.wait();if(was&&!w)draw();was=w;const left=Math.max(0,Math.ceil((N_.at+60000-now_s())/1000)),m=N_.mate.s||[0,0,0];$("dt").textContent=w?60:left;$("dme").textContent=`${Net.nick}: ${ok}`;$("dhe").textContent=`${N_.mate.n}: ${m[0]}`;const mx=Math.max(5,ok,m[0]);$("r1").style.width=ok/mx*100+"%";$("r2").style.width=m[0]/mx*100+"%";N_.send([ok,i,fin]);
 if(!w&&left<=0&&!fin){fin=1;endAt=Date.now();N_.send([ok,i,1],1);N_.waitBox("סופרים נקודות...")}if(!fin&&N_.lost()){fin=1;clearInterval(gt);return N_.finish(1,ok,"התנתק")}if(fin&&(m[2]||Date.now()-endAt>5000)){clearInterval(gt);N_.finish(Math.sign(ok-m[0]),ok+" נכונות",m[0]+" נכונות")}},100)}
 if(window.addEventListener)window.addEventListener("keydown",e=>{if(gid!=10||!DU||paused||e.repeat)return;const k=NET?{Digit1:[0,0],Digit2:[0,1],Digit3:[0,2],ArrowLeft:[0,0],ArrowDown:[0,1],ArrowRight:[0,2]}:{KeyA:[0,0],KeyS:[0,1],KeyD:[0,2],ArrowLeft:[1,0],ArrowDown:[1,1],ArrowRight:[1,2]};if(k[e.code]){e.preventDefault();DU.hit(...k[e.code])}});
-open=(f=>i=>{if(i==10){stop();clearInterval(timer);n=null;gid=10;score=0;duelLocal();fx("turn",600);firstHelp(10)}else f(i)})(open);
+openGame=(f=>i=>{if(i==10){stop();clearInterval(timer);n=null;gid=10;score=0;duelLocal();fx("turn",600);firstHelp(10)}else f(i)})(openGame);
 if(pendingRoom){tab="online";app.dataset.go=1}
 daySync();
 home();
