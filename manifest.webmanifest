@@ -2,7 +2,7 @@
  "id": "/pitzutz-moach/",
  "name": "פיצוץ מוח",
  "short_name": "פיצוץ מוח",
- "description": "פיצוץ מוח: משחק חינם בעברית, ישר בדפדפן. מקשר עם יותר מ־2,000 מילים, טריוויה, משימות הישרדות בתלת־ממד, מרוצים, טורניר ודו־קרב עם חברים. במחשב ובטלפון.",
+ "description": "פיצוץ מוח: משחק חינם בעברית, ישר בדפדפן. מקשר עם יותר מ־2,000 מילים, טריוויה, מגדל הלבה, גונבים מוחות ומשחקים ברשת עם חברים. במחשב ובטלפון.",
  "lang": "he",
  "dir": "rtl",
  "start_url": "/pitzutz-moach/",
@@ -12,6 +12,51 @@
  "theme_color": "#0a0618",
  "categories": [
   "games"
+ ],
+ "shortcuts": [
+  {
+   "name": "משחקים עם חברים",
+   "url": "/pitzutz-moach/?go=online",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "מתנה יומית",
+   "url": "/pitzutz-moach/?go=cups",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-1.jpg",
+   "sizes": "1280x800",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "גונבים מוחות"
+  },
+  {
+   "src": "shot-2.jpg",
+   "sizes": "1280x800",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "מי עף?"
+  },
+  {
+   "src": "shot-3.jpg",
+   "sizes": "1280x800",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "מגדל הלבה"
+  }
  ],
  "icons": [
   {
