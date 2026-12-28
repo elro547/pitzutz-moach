@@ -187,6 +187,18 @@
         }
       }
     },
+    "vis": {
+      ".read": "auth != null && auth.uid === '0uEnZpURmUhm8kqRhSLUeOrqyHI2'",
+      "$day": {
+        ".validate": "$day.length === 10",
+        "v": { ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "u": { ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "n": { ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "g": { ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "p": { ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1" },
+        "$other": { ".validate": false }
+      }
+    },
     "blk": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
