@@ -1,0 +1,6 @@
+.godot/
+assets/models/
+assets/tex/
+build/
+shots/
+*.import
