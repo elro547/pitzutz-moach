@@ -1,0 +1,8 @@
+03:33 performance report
+GPU: 
+CPU: Intel(R) Xeon(R) Processor @ 2.10GHz (4 threads)
+screen: (0, 0)  window: (1920.0, 1920.0)  quality: 2
+living      average 1817 FPS   slowest 1%: 935 FPS   gpu 0.0 ms   draws 0
+hall        average 1873 FPS   slowest 1%: 981 FPS   gpu 0.0 ms   draws 0
+street      average 1840 FPS   slowest 1%: 1035 FPS   gpu 0.0 ms   draws 0
+shop front  average 2375 FPS   slowest 1%: 1412 FPS   gpu 0.0 ms   draws 0

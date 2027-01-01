@@ -24,6 +24,14 @@ const SUBS := {
 	"tape4": ["ערן", "אם הגעתם לפה, אתם עוד זוכרים אותי. אז תצאו. עכשיו. ואל תעצרו אצל מוטי, הוא יחזיק אתכם שעה."],
 	"end1": ["קול בטלפון", "יצאתם? יופי. כמה יצאתם?"],
 	"end2": ["קול בטלפון", "מוזר. כי אני רואה אחד יותר."],
+	"d_eran1": ["ערן", "הם באים בשבילי. כי נזכרתם בי."],
+	"d_eran2": ["ערן", "תאירו להם בפנים! חזק!"],
+	"d_eran3": ["ערן", "הגדול הזה... זה זה שלקח אותי."],
+	"d_eran4": ["ערן", "אני זוכר הכול. את כל הארבע שנים. גם את השכירות."],
+	"d_gran1": ["סבתא מזל", "אף אחד לא לוקח לי אותו פעמיים!"],
+	"d_gran2": ["סבתא מזל", "תאכלו משהו, אתם חיוורים."],
+	"d_moti1": ["מוטי", "שלוש בלילה?! חכו, אני יורד עם המטאטא!"],
+	"d_boss1": ["האספן", "אתם זוכרים יותר מדי."],
 	"eran1": ["ערן", "סוף סוף. אני עומד פה כבר שעה."],
 	"eran2": ["ערן", "תגידו... אתם רואים אותי, נכון?"],
 	"eran3y": ["ערן", "טוב. אז אל תמצמצו."],
@@ -105,6 +113,9 @@ var words: Words
 var net: Net
 var market: Market
 var hot: Hot
+var defense: Defense
+var benching := false
+var report := ""
 var lens: ShaderMaterial
 var props: Array = []
 var words_done := false
@@ -117,7 +128,7 @@ var btn := {}
 var page := "main"
 const LEVELS := ["רגועה", "רגילה", "אמיצה"]
 const LEVEL_TEXT := ["בלי לחץ זמן, עם רמזים", "בחושך מישהו מתקרב, והשוק נעלם בבוקר", "הם מהירים, הפנס נגמר, והשעון רץ"]
-const FEATS := {"broom": "שברתם למוטי את המטאטא", "plate": "כפרה על הצלחת", "tall": "ראיתם את ערן גדל", "gran": "דיברתם עם סבתא מזל", "words": "חיברתם את המחברת של ערן", "end": "סיימתם את הפרק הראשון", "brave": "סיימתם ברמה האמיצה", "back": "החזרתם הכול למקום", "four": "הייתם ארבעה", "market": "החזרתם את ערן לסבתא", "quiet": "אף שומר לא תפס אתכם", "broom2": "מוטי קנה זיכרון של מטאטא", "hot": "האחרונים שזוכרים: הטלפון החם"}
+const FEATS := {"broom": "שברתם למוטי את המטאטא", "plate": "כפרה על הצלחת", "tall": "ראיתם את ערן גדל", "gran": "דיברתם עם סבתא מזל", "words": "חיברתם את המחברת של ערן", "end": "סיימתם את הפרק הראשון", "brave": "סיימתם ברמה האמיצה", "back": "החזרתם הכול למקום", "four": "הייתם ארבעה", "market": "החזרתם את ערן לסבתא", "quiet": "אף שומר לא תפס אתכם", "broom2": "מוטי קנה זיכרון של מטאטא", "hot": "האחרונים שזוכרים: הטלפון החם", "defend": "שמרתם על ערן", "boss": "האספן נמחק"}
 var eran: Actor
 var gran := 0
 var choice := ""
@@ -158,6 +169,10 @@ func _ready() -> void:
 	hot = Hot.new()
 	hot.g = self
 	add_child(hot)
+	defense = Defense.new()
+	defense.g = self
+	add_child(defense)
+	pl.flashed.connect(defense.flash)
 	beacon = Label3D.new()
 	beacon.text = "◆"
 	beacon.font_size = 64
@@ -178,8 +193,8 @@ func _ready() -> void:
 	danger = Danger.new()
 	danger.g = self
 	add_child(danger)
-	for t in {"--auto": "autoplay", "--rounds": "roundstest", "--net": "nettest", "--market": "markettest"}.keys():
-		if t in OS.get_cmdline_user_args(): add_child(load("res://scripts/%s.gd" % {"--auto": "autoplay", "--rounds": "roundstest", "--net": "nettest", "--market": "markettest"}[t]).new())
+	for t in {"--auto": "autoplay", "--rounds": "roundstest", "--net": "nettest", "--market": "markettest", "--defend": "defendtest"}.keys():
+		if t in OS.get_cmdline_user_args(): add_child(load("res://scripts/%s.gd" % {"--auto": "autoplay", "--rounds": "roundstest", "--net": "nettest", "--market": "markettest", "--defend": "defendtest"}[t]).new())
 
 # ------------------------------------------------------------------ sound
 func _buses() -> void:
@@ -455,6 +470,8 @@ func _page(p: String) -> void:
 				if at != "": btn.more = _item("להמשיך מאיפה שעצרתם", func(): _resume(at), 54)
 				btn.go = _item("פרק 1: הדירה", func(): event("begin", ["story", level]), 50 if at == "" else 42)
 				btn.market = _item("פרק 2: שוק הזיכרונות", func(): event("begin", ["market", level, randi() % 90000 + 2]), 50 if at == "" else 42)
+				var best: int = load_value("defend", "best", 0)
+				btn.defend = _item("פרק 3: באים לקחת אותו" + ("   שיא: גל %d" % best if best > 0 else ""), func(): event("begin", ["defend", level]), 50 if at == "" else 42)
 				var day: int = load_value("daily", str(Market.today()), 0)
 				btn.daily = _item("הלילה של היום" + ("   שיא %d:%02d" % [day / 60, day % 60] if day > 0 else ""), func(): event("begin", ["market", 1, Market.today()]), 38)
 				btn.rounds = _item("מה נמחק? משחק זיכרון מהיר", func(): event("begin", ["rounds", level]), 38)
@@ -488,7 +505,12 @@ func _page(p: String) -> void:
 				_save_settings()
 				_page("opt"))
 			_text("המשחק מקטין לרגע את הרזולוציה כדי להישאר חלק, ומגדיל בחזרה כשאפשר", 24)
-			_text("WASD תנועה · עכבר מבט ושימוש · F פנס · Shift ריצה · Ctrl להתכופף · רווח קפיצה\n1 נפנוף · 2 להצביע · 3 אגודל · 4 שקט · V לדבר עם חברים · Q לזרוק גרעינים · Esc הפסקה", 26)
+			_text("WASD תנועה · עכבר מבט ושימוש · F פנס · Shift ריצה · Ctrl להתכופף · רווח קפיצה\n1 נפנוף · 2 להצביע · 3 אגודל · 4 שקט · V לדבר עם חברים · Q לזרוק גרעינים · קליק ימני פלאש · אפשר גם עם שלט · Esc הפסקה", 26)
+			btn.bench = _item("בדיקת ביצועים (20 שניות)", func():
+				var b := Bench.new()
+				b.g = self
+				add_child(b)
+				b.run(), 36, Color(0.6, 1, 0.8))
 			_item("חזרה", func(): _page("main"))
 		"feats":
 			for f in FEATS: _text(("✓  " if load_value("feats", f, false) else "○  ") + (FEATS[f] if load_value("feats", f, false) else "???"), 32, Color(0.6, 1, 0.8) if load_value("feats", f, false) else Color(0.5, 0.5, 0.5))
@@ -534,6 +556,7 @@ func _net_page() -> void:
 		if net.me() == 1:
 			btn.start = _item("פרק 1: הדירה", func(): net.send("begin", ["story", level]), 42)
 			btn.start3 = _item("פרק 2: שוק הזיכרונות", func(): net.send("begin", ["market", level, randi() % 90000 + 2]), 42)
+			btn.start5 = _item("פרק 3: באים לקחת אותו", func(): net.send("begin", ["defend", level]), 42)
 			if net.players.size() > 1: btn.start4 = _item("הטלפון החם", func(): net.send("begin", ["hot", level]), 38)
 			btn.start2 = _item("להתחיל ״מה נמחק?״", func(): net.send("begin", ["rounds", level]), 38)
 	_item("חזרה", func():
@@ -621,7 +644,14 @@ var slow := 0.0
 var calm := 3.0
 var fps_label: Label
 var fps_on := true
+func menu_back() -> void:
+	menu.visible = true
+	black.color.a = 0.42
+	menu_cam.current = true
+	_page("main")
+
 func _smooth(dt: float) -> void:
+	if benching: return
 	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second() if fps_on else ""
 	if DisplayServer.get_name() == "headless" or paused or state == "menu": return
 	# judge by the graphics card's own time: the screen's refresh hides how much room is left
@@ -686,6 +716,9 @@ func _resume(at: String) -> void:
 
 func _begin(mode := "story", sd := 1) -> void:
 	_enter()
+	if mode == "defend":
+		defense.begin()
+		return
 	if mode == "market":
 		market.begin(sd)
 		return
@@ -788,6 +821,10 @@ func _input(e: InputEvent) -> void:
 		elif choosing and e.physical_keycode in [KEY_2, KEY_KP_2]: event("choice", ["n"])
 		elif words.visible and e.physical_keycode == KEY_ESCAPE: words.close()
 		elif e.physical_keycode == KEY_ESCAPE and not state in ["menu", "over", "ending", "wake"]: _pause(not paused)
+	if e is InputEventKey and e.pressed and not e.echo and state == "defend" and e.physical_keycode in [KEY_1, KEY_2, KEY_3] and defense.offers.size() > 0: defense.pick(e.physical_keycode - KEY_1)
+	if e is InputEventJoypadButton and e.pressed:
+		if e.button_index == JOY_BUTTON_START and not state in ["menu", "over", "ending", "wake"]: _pause(not paused)
+		elif state == "defend" and e.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT]: defense.pick([JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT].find(e.button_index))
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_Q and not paused: market.toss()
 	if e is InputEventKey and e.physical_keycode == KEY_V: net.talk = e.pressed
 
@@ -892,6 +929,14 @@ func _on_event(what: String, args: Array) -> void:
 		"stun": if args[0] < market.guards.size(): market.guards[args[0]].stun()
 		"noise": market.noise(args[0])
 		"hot": hot.give(args[0])
+		"wave": defense.start_wave(args[0])
+		"flash": defense.on_flash(args[0], args[1], args[2], args[3])
+		"fade": defense.fade(args[0])
+		"rest": defense.rest(args[0])
+		"dazed": defense.dazed(args[0])
+		"broom": defense.broom()
+		"food": defense.food()
+		"dend": defense.lose()
 		"boom": hot.boom(args[0])
 		"use": if w.uses.has(args[0]) and is_instance_valid(w.uses[args[0]]): _do_use(w.uses[args[0]])
 		"seen":
@@ -1227,6 +1272,7 @@ func _goal() -> void:
 		"rounds": t = rounds.text()
 		"market": t = market.text()
 		"hot": t = hot.text()
+		"defend": t = defense.text()
 		"ringing": t = "לענות לטלפון במסדרון"
 		"call": t = ""
 		"search":
@@ -1250,7 +1296,7 @@ func _goal() -> void:
 		"bedroom": t = "להפעיל את הטייפ בחדר" if words_done else "לפתור את המחברת של ערן, על השידה ליד המיטה"
 		"leave": t = "מישהו חסר. לכבות אורות ולחפש אותו" if net.erased != 0 and net.erased != net.me() else "לצאת מהבניין"
 		"street": t = "לענות לטלפון הציבורי ברחוב"
-	if level == 2 and not state in ["over", "market", "hot", "rounds"] and t != "":
+	if level == 2 and not state in ["over", "market", "hot", "rounds", "defend"] and t != "":
 		t += "\n[font_size=28][color=#ff9a80]%02d:%02d  ·  סוללה %d%%[/color][/font_size]" % [int(clock_t / 60) % 60 if false else int(fmod(clock_t, 3600) / 60), int(fmod(clock_t, 60)), int(battery * 100)]
 	var full := "[left]%s[/left]" % t if t != "" else ""
 	if goal.text != full: goal.text = full
@@ -1290,6 +1336,7 @@ func _process(dt: float) -> void:
 	dot.modulate.a = 0.0 if pl.frozen else (1.0 if t else 0.35)
 	prompt.text = PROMPT.get(t.get_meta("kind"), "") if t and not (t.get_meta("kind") == "phone" and state != "ringing" and gran != 1) and not (t.get_meta("kind") == "tape" and state != "bedroom") and not (t.get_meta("kind") == "payphone" and state != "street") else ""
 	prompt.offset_top = 130.0 if t and t.get_meta("kind") == "jar" else 34.0
+	if state == "defend" and t and t.get_meta("kind") == "door": prompt.text = ""
 	if t and t.get_meta("kind") == "jar": prompt.text = market.label(t.get_meta("data")) + "\nלקחת"
 	# darkness is local: what matters is the lamp of that room, and where the torch points
 	var here := _room_at(pl.global_position)
@@ -1329,6 +1376,10 @@ func _process(dt: float) -> void:
 	elif seen.size() >= 3 and not ghost_done and gran == 2 and dark > 0.95 and state == "search" and here in ["living", "hall"]:
 		ghost_done = true
 		_figure(Vector3(-0.75, World.F, -3.75) if here == "hall" else Vector3(-1.9, World.F, -5.75), false)
+	# outdoors the torch's shadow costs millions of triangles a frame and hides right behind what casts it
+	var at := pl.global_position
+	var indoors := (at.z < 0.0 and at.x < 6.1) or (at.z > 13.3 and at.x > -2.7 and at.x < 3.3)
+	pl.light.shadow_enabled = indoors and quality > 0
 	w.get_node("Env").environment.ssr_enabled = quality == 2 and pl.global_position.y < 2.6
 	# the rain opens up outside
 	var out := pl.global_position.y < 2.6 and (pl.global_position.x > 6.05 or pl.global_position.z > 0.0)

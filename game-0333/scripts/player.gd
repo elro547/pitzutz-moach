@@ -1,6 +1,8 @@
 class_name Player
 extends CharacterBody3D
 signal used(area: Area3D)
+signal flashed
+var boost := 1.0
 signal step
 signal torch_toggled(on: bool)
 
@@ -81,6 +83,7 @@ func _cookie() -> ImageTexture:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if frozen: return
+	if e is InputEventJoypadButton and e.pressed: _unhandled_joy(e)
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-e.relative.x * sens)
 		pitch = clampf(pitch - e.relative.y * sens, -1.45, 1.45)
@@ -89,12 +92,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		if held and e.button_index == MOUSE_BUTTON_LEFT: drop(9.0)
 		elif held and e.button_index == MOUSE_BUTTON_RIGHT: drop(0.0)
 		elif e.button_index == MOUSE_BUTTON_LEFT: use()
+		elif e.button_index == MOUSE_BUTTON_RIGHT: flashed.emit()
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_E:
 				if held: drop(0.0)
 				else: use()
 			KEY_F: set_torch(not torch_on)
+			KEY_G: flashed.emit()
 			KEY_1: hands.play("wave")
 			KEY_2: hands.play("point")
 			KEY_3: hands.play("thumb")
@@ -135,6 +140,25 @@ func pick():
 	if hit and a.distance_to(hit.position) < reach_to + 0.3: return hit.collider
 	return solid.collider if solid else null
 
+## A game controller: sticks to walk and look, A to use, triggers to throw and flash.
+func _pad_input(dt: float) -> void:
+	var r := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if r.length() > 0.18 and not frozen:
+		var k := r * r.length() * dt * sens * 1300.0
+		rotate_y(-k.x)
+		pitch = clampf(pitch - k.y, -1.45, 1.45)
+
+func _unhandled_joy(e: InputEventJoypadButton) -> void:
+	match e.button_index:
+		JOY_BUTTON_A:
+			if held: drop(0.0)
+			else: use()
+		JOY_BUTTON_X: set_torch(not torch_on)
+		JOY_BUTTON_RIGHT_SHOULDER:
+			if held: drop(9.0)
+			else: flashed.emit()
+		JOY_BUTTON_Y: hands.play("wave")
+
 func drop(force: float) -> void:
 	if held == null: return
 	held.gravity_scale = 1
@@ -151,7 +175,10 @@ func _physics_process(dt: float) -> void:
 		v.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	var crouch := not frozen and Input.is_physical_key_pressed(KEY_CTRL)
 	var sp := 1.3 if crouch else (4.1 if Input.is_physical_key_pressed(KEY_SHIFT) else 2.3)
-	var d := (transform.basis * Vector3(v.x, 0, v.y)).normalized() * sp
+	var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
+	if not frozen and stick.length() > 0.22: v = stick
+	if Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK) and not crouch: sp = 4.1
+	var d := (transform.basis * Vector3(v.x, 0, v.y)).normalized() * sp * boost
 	velocity.x = move_toward(velocity.x, d.x, dt * 14)
 	velocity.z = move_toward(velocity.z, d.z, dt * 14)
 	velocity.y = velocity.y - 9.8 * dt if not is_on_floor() else (3.1 if not frozen and Input.is_physical_key_pressed(KEY_SPACE) else -0.5)
@@ -182,6 +209,7 @@ func _physics_process(dt: float) -> void:
 	hands.holding = held != null or carrying
 
 func _process(dt: float) -> void:
+	_pad_input(dt)
 	sway = sway.lerp(Vector2.ZERO, 1 - exp(-dt * 9))
 	hands.position = Vector3(-sway.x, sway.y, 0)
 	hands.rotation = Vector3(sway.y * 0.8, -sway.x * 0.8, 0)

@@ -172,7 +172,7 @@ func send(what: String, args: Array) -> void: _event.rpc(what, args)
 @rpc("any_peer", "call_local", "reliable")
 func _event(what: String, args: Array) -> void:
 	var from := multiplayer.get_remote_sender_id()
-	if what in ["begin", "round", "erase", "caught", "alert", "boom"] and from != 1: return
+	if what in ["begin", "round", "erase", "caught", "alert", "boom", "wave", "fade", "rest", "dazed", "broom", "dend"] and from != 1: return
 	g._on_event(what, args)
 
 @rpc("any_peer", "unreliable_ordered")
@@ -200,6 +200,10 @@ func send_guards(a: Array, clock: float) -> void:
 		elif l[i].mode == "blind" and a[i][2] != "blind": l[i].body.play("idle_m")
 		l[i].mode = a[i][2]
 		l[i].sus = a[i][3]
+
+@rpc("authority", "unreliable_ordered", "call_remote", 3)
+func send_shades(a: Array, mem: float) -> void:
+	if g.state == "defend": g.defense.sync(a, mem)
 
 @rpc("any_peer", "unreliable", "call_remote", 2)
 func _voice(d: PackedByteArray) -> void:

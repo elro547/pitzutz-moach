@@ -89,6 +89,17 @@ func _ready() -> void:
 	await w8(0.5)
 	if host: g.hot.left = 0.01
 	say(await till(func(): return g.hot.out.size() == 1, 8), "when it stops, one is forgotten")
+	# chapter three: the host runs them, both see them and both can flash
+	if host: g.event("begin", ["defend", 1])
+	say(await till(func(): return g.state == "defend" and g.defense.phase == "wave", 30), "chapter three for both")
+	say(await till(func(): return g.defense.shades.size() > 0, 10), "both see who is coming")
+	if not host:
+		var k: int = g.defense.shades.keys()[0]
+		var at: Vector3 = g.defense.shades[k].node.global_position + Vector3(0, 1.2, 0)
+		for i in 3:
+			g.event("flash", [at + Vector3(0, 0, 3), Vector3(0, 0, -1), 0.8, 5.0])
+			await w8(0.4)
+	say(await till(func(): return g.defense.kills >= 1, 10), "the guest's flash counts for everyone")
 	await w8(1.0 if host else 0.3)
 	print("RESULT failures: ", bad)
 	get_tree().quit(bad)

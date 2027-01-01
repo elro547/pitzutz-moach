@@ -4,6 +4,7 @@ extends Node
 ## the closer he gets. Light sends him back.
 var g
 var near := 0.0        # 0 far, 1 he has you
+var daze := 0.0
 var step_t := 0.0
 var beat_t := 0.0
 var catches := 0
@@ -17,7 +18,8 @@ func _process(dt: float) -> void:
 	if g == null or g.paused: return
 	if active() and g.dark > 0.9: near += dt / SECONDS[g.level]
 	else: near = maxf(0, near - dt * 0.4)
-	g.lens.set_shader_parameter("fear", maxf(smoothstep(0.35, 1.0, near), g.market.alarm))
+	g.lens.set_shader_parameter("fear", maxf(smoothstep(0.35, 1.0, near), maxf(g.market.alarm, daze)))
+	daze = maxf(0.0, daze - dt * 0.6)
 	if near > 0.3 and g.dark > 0.5:
 		step_t -= dt
 		if step_t < 0:
