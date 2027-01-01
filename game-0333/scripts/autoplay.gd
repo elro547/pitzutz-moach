@@ -76,7 +76,7 @@ func _ready() -> void:
 	g = get_parent()
 	await get_tree().create_timer(1.0).timeout
 	g._go()
-	say(await until("ringing", 12), "the phone rings")
+	say(await until("ringing", 25), "the phone rings")
 	var F := 6.0
 	say(await go(Vector3(-1.9, F, -4.6)) and await go(Vector3(-1.9, F, -5.75)) and await go(Vector3(-4.3, F, -5.75)), "walk from the living room to the phone")
 	say(await use(g.w.phone.global_position + Vector3(0, 0.05, 0), "phone"), "aim at the phone")
@@ -95,6 +95,16 @@ func _ready() -> void:
 	await get_tree().create_timer(4.0).timeout
 	print("   suitcase at ", ball.global_position, " hit ", ball.get_meta("hit", 0), " ms ", Time.get_ticks_msec())
 	say(g.noise > 0, "throwing it annoys the neighbour")
+	var plate: RigidBody3D
+	for p in get_tree().get_nodes_in_group("prop"): if p.get_meta("name") == "plate": plate = p
+	var count := get_tree().get_nodes_in_group("prop").size()
+	plate.global_position = Vector3(1.5, F + 1.8, -5.7)
+	plate.linear_velocity = Vector3(0, -6, 0)
+	await get_tree().create_timer(1.5).timeout
+	say(get_tree().get_nodes_in_group("prop").size() == count - 1, "a dropped plate breaks")
+	g.w.detail.push_lamp(Vector3.RIGHT, 2.0)
+	await get_tree().create_timer(0.4).timeout
+	say(g.w.detail.lamp_ang.length() > 0.1, "the lamp swings")
 	# lights out, one switch at a time
 	await go(Vector3(2.35, F, -5.75))
 	say(await use(Vector3(2.88, F + 1.2, -5.13), "switch"), "hall switch")
@@ -114,7 +124,16 @@ func _ready() -> void:
 	await go(Vector3(-1.9, F, -4.6)); await go(Vector3(-1.9, F, -5.4)); await look(Vector3(-1.9, F + 1.35, -6.33))
 	await get_tree().create_timer(0.4).timeout
 	say(g.seen.has("mark3"), "a trace shows in the hall")
+	await get_tree().create_timer(7.5).timeout
+	say(g.gran == 1 and g.ringer.playing, "the phone rings again")
+	await go(Vector3(-4.3, F, -5.75))
+	say(await use(g.w.phone.global_position + Vector3(0, 0.05, 0), "phone"), "answer the grandmother")
+	while g.busy: await get_tree().process_frame
+	await go(Vector3(-2.3, F, -5.5))
+	await look(Vector3(-2.5, F + 1.6, -6.33))
 	await get_tree().create_timer(0.5).timeout
+	say(g.seen.has("heights"), "Eran's height keeps going in the dark")
+	say(await use(Vector3(-2.5, F + 1.5, -6.33), "look") and "23" in g.hint.text, "and says 23")
 	say(g.ghost != null, "someone stands there in the dark")
 	await tap(KEY_F)
 	await get_tree().create_timer(0.8).timeout
@@ -130,14 +149,14 @@ func _ready() -> void:
 	await get_tree().create_timer(2.0).timeout
 	say(await go(Vector3(-3.45, F, -7.2)) and await go(Vector3(-2.7, F, -8.5)), "walk into the room")
 	say(await use(g.w.tape.global_position + Vector3(0, 0.05, 0), "tape"), "aim at the tape player")
-	say(await until("leave", 60), "the tape ends and the door opens")
+	say(await until("leave", 90), "the tape ends and the door opens")
 	await get_tree().create_timer(1.6).timeout
 	say(await go(Vector3(-3.45, F, -7.2)) and await go(Vector3(-3.45, F, -5.75)) and await go(Vector3(2.2, F, -5.72)) and await go(Vector3(3.9, F, -5.72)), "leave the flat")
 	say(await go(Vector3(5.2, F, -5.2)) and await go(Vector3(5.2, F, -0.9)) and await go(Vector3(3.8, F, -0.9)) and await go(Vector3(3.8, F, -5.4)), "down one floor")
 	print("   height ", g.pl.global_position.y)
 	say(absf(g.pl.global_position.y - 3.0) < 0.2, "on the neighbour's landing")
 	say(await use(Vector3(3.05, 4.1, -5.7), "door"), "knock on the neighbour")
-	await get_tree().create_timer(9.0).timeout
+	await get_tree().create_timer(16.0).timeout
 	say(g.moti_said, "the neighbour answers")
 	say(await go(Vector3(5.2, F, -5.2)) and await go(Vector3(5.2, F, -0.9)) and await go(Vector3(3.8, F, -0.9)) and await go(Vector3(3.8, F, -5.4)), "down to the ground floor")
 	await go(Vector3(5.0, 0, -5.85))
@@ -147,6 +166,13 @@ func _ready() -> void:
 	say(await go(Vector3(7.6, 0, -5.4)) and await go(Vector3(7.9, 0, -3.6)) and await go(Vector3(8.6, 0, 0.8)) and await go(Vector3(4.4, 0, 1.3)) and await go(Vector3(-7.4, 0, 1.5)), "through the alley and up the street")
 	say(g.payring.playing, "the payphone rings")
 	say(await use(g.w.payphone.global_position + Vector3(0, 0.35, 0), "payphone"), "aim at the payphone")
-	say(await until("over", 40), "the chapter ends")
+	var t := 0.0
+	while not g.choosing and t < 60:
+		await get_tree().process_frame
+		t += 1.0 / 60
+	say(g.choosing and g.eran != null, "Eran is there, and asks")
+	await tap(KEY_2)
+	say(g.choice == "n", "answering him")
+	say(await until("over", 60), "the chapter ends")
 	print("RESULT failures: ", fails)
 	get_tree().quit(1 if fails else 0)

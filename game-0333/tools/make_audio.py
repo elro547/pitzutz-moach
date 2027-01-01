@@ -74,3 +74,8 @@ k = SR * 4; out[:k] += out[-k:]; out = out[:-k]; out = np.stack([filt(out[:, i],
 for at, f in ((6, 659.3), (13.5, 523.3), (22, 622.3), (31, 415.3), (39, 659.3), (47, 830.6), (55, 493.9)):   # a far, tired piano
     n = modes(5, [f, f * 2.003, f * 3.01, f * 4.02], [1.5, .9, .5, .3], [1, .4, .18, .08]) * (1 - np.exp(-T(5) / .006)); n = verb(n, 3, .9, 3000); i = int(at * SR); m = min(len(n), len(out) - i); out[i:i + m] += (n[:m] * .16 * np.abs(out).max())[:, None] * [.6, .9]
 save('music', out, .5)
+for i in range(2):
+    x = np.zeros(int(SR * 1.3)); b = hit(.25, 900, 12000, .02) * 1.2; x[:len(b)] += b
+    for _ in range(38):
+        at = int(SR * min(1.0, R.exponential(.16))); f = R.uniform(2200, 8200); n = modes(.25, [f, f * 1.47, f * 2.13], [.05, .03, .015], [1, .6, .3]) * R.uniform(.05, .5); m = min(len(n), len(x) - at); x[at:at + m] += n[:m]
+    save(f'shatter{i}', verb(x, .6, .2), .75)

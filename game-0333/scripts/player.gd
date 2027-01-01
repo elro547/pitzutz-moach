@@ -153,8 +153,10 @@ func _physics_process(dt: float) -> void:
 	var d := (transform.basis * Vector3(v.x, 0, v.y)).normalized() * sp
 	velocity.x = move_toward(velocity.x, d.x, dt * 14)
 	velocity.z = move_toward(velocity.z, d.z, dt * 14)
-	velocity.y = velocity.y - 9.8 * dt if not is_on_floor() else -0.5
+	velocity.y = velocity.y - 9.8 * dt if not is_on_floor() else (3.1 if not frozen and Input.is_physical_key_pressed(KEY_SPACE) else -0.5)
+	if velocity.y > 0: floor_snap_length = 0.0
 	move_and_slide()
+	if is_on_floor(): floor_snap_length = 0.35
 	# loose things never block the way: feet nudge them aside
 	for p in get_tree().get_nodes_in_group("prop"):
 		if p == held: continue

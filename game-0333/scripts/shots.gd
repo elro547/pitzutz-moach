@@ -16,6 +16,16 @@ const V := {
 	"street": [Vector3(9.0, 1.65, 1.6), Vector3(-8.0, 2.4, 7.0), 68, true],
 	"street2": [Vector3(-3.0, 1.65, 11.8), Vector3(1.5, 5.0, 0.0), 78, true],
 	"payphone": [Vector3(-6.9, 1.6, 2.4), Vector3(-8.3, 1.3, 0.4), 60, true],
+	"heights": [Vector3(-1.9, 7.55, -5.25), Vector3(-2.6, 7.2, -6.35), 62, true],
+	"heightsdark": [Vector3(-1.9, 7.55, -5.25), Vector3(-2.6, 7.2, -6.35), 62, false],
+	"fridge": [Vector3(0.75, 7.55, -3.75), Vector3(2.4, 6.9, -4.6), 66, true],
+	"bench": [Vector3(-2.2, 1.65, 9.6), Vector3(-5.4, 0.9, 12.4), 66, true],
+	"shop": [Vector3(3.4, 1.65, 6.4), Vector3(-0.3, 2.2, 13.0), 72, true],
+	"calendar": [Vector3(0.95, 7.55, -4.0), Vector3(0.05, 7.5, -4.7), 58, true],
+	"shelf": [Vector3(-3.6, 7.6, -8.6), Vector3(-1.9, 7.0, -7.6), 64, true],
+	"roofs": [Vector3(3.0, 1.65, 11.5), Vector3(-8.0, 7.5, -1.0), 74, true],
+	"photo": [Vector3(-4.3, 7.6, -5.35), Vector3(-4.85, 7.5, -6.33), 52, true],
+	"photodark": [Vector3(-4.3, 7.6, -5.35), Vector3(-4.85, 7.5, -6.33), 52, false],
 	"window": [Vector3(-3.4, 7.6, -1.9), Vector3(-1.4, 6.6, 6.0), 62, true],
 }
 func _ready() -> void:

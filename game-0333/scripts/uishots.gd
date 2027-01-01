@@ -36,5 +36,17 @@ func _ready() -> void:
 	g._close_pad()
 	g.pl.global_position = Vector3(8.0, 0.02, 1.2)
 	g.pl.rotation.y = 1.45
-	await snap("street", 20)
+	g.pl.global_position = Vector3(-7.4, 0.02, 1.5)
+	g.pl.rotation.y = -1.3
+	g.pl.pitch = -0.04
+	g.pl.set_torch(false)
+	g.eran = Actor.make("res://assets/chars/m16.glb")
+	g.add_child(g.eran)
+	g.eran.global_position = Vector3(-5.2, 0, 1.0)
+	g.eran.rotation.y = -PI / 2 + 0.2
+	g.eran.play("shrug")
+	g.say("eran2")
+	g.show_hint("1  כן          2  לא", 99)
+	g.hint.modulate.a = 0.9
+	await snap("eran", 16)
 	get_tree().quit()

@@ -6,19 +6,46 @@ const SUBS := {
 	"call1": ["קול בטלפון", "הלו? מי הדליק אצלכם את האור? רגע... כמה אתם שם?"],
 	"call2": ["קול בטלפון", "לא, לא. תספרו שוב. גם את הכיסאות."],
 	"call3": ["קול בטלפון", "מה שנמחק, רואים רק בחושך. תכבו הכול, ותסתכלו על הקירות."],
+	"gran1": ["סבתא מזל", "ערן? הוא כבר ישן. מחר יש לו בית ספר."],
+	"you1": ["אתם", "סבתא, ערן בן עשרים ושלוש."],
+	"gran2": ["סבתא מזל", "איזה עשרים ושלוש? מה עובר עליכם? הוא בן שבע."],
+	"gran3": ["סבתא מזל", "רק תבדקו שהוא אכל. הצלחת שלו על השולחן."],
 	"moti1": ["השכן מלמטה", "מה זה פה, אולימפיאדה?!"],
 	"moti2": ["השכן מלמטה", "הלו! יש פה אנשים שקמים בחמש!"],
 	"moti3": ["השכן מלמטה", "אני דופק עם המטאטא! שומעים? זה המטאטא!"],
 	"moti4": ["השכן מלמטה", "נשבר לי המטאטא. מרוצים?"],
 	"moti5": ["השכן מלמטה", "יפה. יפה מאוד. תשברו, תשברו. זה גם ככה לא שלכם."],
-	"door1": ["מוטי", "מי זה? אין פה אף אחד. אף פעם לא היה."],
-	"door2": ["מוטי", "רגע. יש לכם במקרה מטאטא?"],
-	"tape1": ["קלטת", "טוב, אם אתם שומעים את זה, אז גם אותי כבר לא זוכרים. נחמד. שילמתי פה שכירות ארבע שנים."],
-	"tape2": ["קלטת", "אל תחכו לשלוש שלושים ושלוש. פשוט צאו. ואל תענו למוטי, הוא יחזיק אתכם שעה."],
+	"door1": ["מוטי", "מי זה? השעה שלוש!"],
+	"door2": ["מוטי", "ערן? הילד של מזל? הוא בן שבע. מה הוא צריך מכם בשלוש בלילה?"],
+	"door3": ["מוטי", "רגע. יש לכם במקרה מטאטא?"],
+	"tape1": ["ערן", "אוקיי. זה מקליט? יופי. אז, היי. אני ערן."],
+	"tape2": ["ערן", "אני בן עשרים ושלוש. אני אומר את זה, כי מהבוקר כולם מדברים אליי כאילו אני בן שבע. סבתא חתכה לי את השניצל."],
+	"tape3": ["ערן", "זה מתחיל מהסוף. קודם שוכחים מה עשית אתמול. אחר כך את השנה האחרונה. בסוף נשאר רק ילד. ואז גם הוא לא."],
+	"tape4": ["ערן", "אם הגעתם לפה, אתם עוד זוכרים אותי. אז תצאו. עכשיו. ואל תעצרו אצל מוטי, הוא יחזיק אתכם שעה."],
 	"end1": ["קול בטלפון", "יצאתם? יופי. כמה יצאתם?"],
 	"end2": ["קול בטלפון", "מוזר. כי אני רואה אחד יותר."],
+	"eran1": ["ערן", "סוף סוף. אני עומד פה כבר שעה."],
+	"eran2": ["ערן", "תגידו... אתם רואים אותי, נכון?"],
+	"eran3y": ["ערן", "טוב. אז אל תמצמצו."],
+	"eran3n": ["ערן", "לא מצחיק."],
 }
-const PROMPT := {"phone": "לענות", "tape": "להפעיל", "payphone": "לענות", "switch": "אור"}
+const INTRO := ["מספר לא שמור, 02:58", "זה ערן. דירה 5, רחוב הזית.", "אם אתם עוד יודעים מי אני, תבואו לפני 03:33."]
+## What you notice: in the light, and with the lights out.
+const LOOK := {
+	"photo": ["סבתא מזל וערן, כיתה ב׳. ככה כולם זוכרים אותו.", "מאחורי הילד עומד מישהו גבוה. אותה צלקת על הגבה."],
+	"heights": ["סימני גובה. ערן בן 4, בן 6, בן 7. ואז זה נפסק.", "זה לא נפסק. 9, 12, 15, 18. האחרון: ערן, בן 23."],
+	"calendar": ["27 בנובמבר. יום הולדת 7 לערן.", "ה-7 מחוק. מתחתיו כתוב 23."],
+	"note": ["״ערן, השארתי לך שניצל במקרר. חתכתי לך כבר. סבתא.״", ""],
+	"frame": ["הים בלילה. סביב המסגרת הקיר בהיר יותר. הייתה פה תמונה גדולה יותר.", ""],
+	"boxes": ["ארגזים. אתמול זה עוד היה חדר של מישהו.", ""],
+	"bed": ["מיטה של מבוגר. מישהו הציע אותה בסדין של ילדים.", ""],
+	"bench": ["חוט אדום. מישהי ישבה פה וסרגה, עד שהחוט נגמר.", ""],
+	"poster1": ["״נמצא: חצי מטאטא. קומה ראשונה. מוטי.״", ""],
+	"poster2": ["״דרוש מישהו שזוכר איפה החניתי.״", ""],
+	"poster3": ["״אבד חתול אפור. עונה לשם שלוש. היו לנו ארבעה.״", ""],
+	"fridge": ["שניצל, חתוך לקוביות קטנות. כמו לילד בן שבע.", ""],
+}
+const PROMPT := {"phone": "לענות", "tape": "להפעיל", "payphone": "לענות", "switch": "אור", "look": "להסתכל", "part": "לפתוח", "fridge": "לפתוח", "lamp": "לדחוף", "door": "דלת"}
 
 var w: World
 var pl: Player
@@ -52,6 +79,11 @@ var hint_t := 0.0
 var paused := false
 var quality := 2
 var flick := 0.0
+var eran: Actor
+var gran := 0
+var choice := ""
+var choosing := false
+var looked := {}
 
 func _ready() -> void:
 	_buses()
@@ -72,6 +104,7 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ sound
 func _buses() -> void:
+	if AudioServer.bus_count > 1: return   # playing again
 	for b in [["Out", "Master"], ["Room", "Master"], ["Voice", "Master"], ["Phone", "Voice"], ["Floor", "Voice"]]:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1
@@ -163,8 +196,9 @@ func say(id: String, from = null, bus := "Phone") -> void:
 	var s: AudioStream = null
 	var path := "res://assets/voice/%s.wav" % id
 	if ResourceLoader.exists(path): s = load(path)
-	sub.text = "[center][color=#9a958a]%s[/color]\n%s[/center]" % [SUBS[id][0], SUBS[id][1]]
+	sub.text = "[center][font_size=34][color=#e0b070]%s[/color][/font_size]\n%s[/center]" % [SUBS[id][0], SUBS[id][1]]
 	sub.modulate.a = 1
+	sub.visible = true
 	var secs := maxf(1.6, SUBS[id][1].length() * 0.065)
 	if s:
 		secs = s.get_length()
@@ -178,7 +212,9 @@ func say(id: String, from = null, bus := "Phone") -> void:
 			voice3d.global_position = from
 			voice3d.play()
 	await wait(secs + 0.35)
-	if sub.text.contains(SUBS[id][1]): sub.text = ""
+	if sub.text.contains(SUBS[id][1]):
+		sub.text = ""
+		sub.visible = false
 
 func wait(s: float) -> void:
 	await get_tree().create_timer(s, false).timeout
@@ -189,8 +225,8 @@ func _ui() -> void:
 	add_child(ui)
 	var th := Theme.new()
 	var f := FontVariation.new()
-	f.base_font = load("res://assets/fonts/heebo-hebrew-400-normal.woff2")
-	f.base_font.fallbacks = [load("res://assets/fonts/heebo-latin-400-normal.woff2")]
+	f.base_font = load("res://assets/fonts/rubik-hebrew-500-normal.woff2" if ResourceLoader.exists("res://assets/fonts/rubik-hebrew-500-normal.woff2") else "res://assets/fonts/rubik-hebrew-400-normal.woff2")
+	f.base_font.fallbacks = [load("res://assets/fonts/rubik-latin-400-normal.woff2")]
 	th.default_font = f
 	th.default_font_size = 30
 	var root := Control.new()
@@ -215,20 +251,26 @@ func _ui() -> void:
 	dot.position = Vector2(-2.5, -2.5)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(dot)
-	prompt = _label(root, 26, Control.PRESET_CENTER, Vector2(-300, 34), Vector2(600, 40))
-	hint = _label(root, 26, Control.PRESET_CENTER_TOP, Vector2(-600, 70), Vector2(1200, 80))
+	prompt = _label(root, 36, Control.PRESET_CENTER, Vector2(-300, 34), Vector2(600, 50))
+	hint = _label(root, 40, Control.PRESET_CENTER_TOP, Vector2(-800, 64), Vector2(1600, 110))
 	hint.modulate.a = 0
 	sub = RichTextLabel.new()
 	sub.bbcode_enabled = true
 	sub.fit_content = true
 	sub.scroll_active = false
 	sub.text_direction = Control.TEXT_DIRECTION_RTL
-	sub.add_theme_font_size_override("normal_font_size", 34)
+	sub.add_theme_font_size_override("normal_font_size", 46)
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0.62)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(14)
+	sub.add_theme_stylebox_override("normal", box)
+	sub.visible = false
 	sub.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	sub.add_theme_constant_override("outline_size", 9)
 	sub.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	sub.position = Vector2(-700, -190)
-	sub.size = Vector2(1400, 110)
+	sub.position = Vector2(-780, -270)
+	sub.size = Vector2(1560, 150)
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(sub)
 	_pad(root)
@@ -265,33 +307,33 @@ func _menu(root: Control) -> void:
 	b.name = "go"
 	b.text = "להיכנס"
 	b.flat = true
-	b.add_theme_font_size_override("font_size", 40)
+	b.add_theme_font_size_override("font_size", 58)
 	b.set_anchors_preset(Control.PRESET_CENTER)
-	b.position = Vector2(-150, 10)
-	b.size = Vector2(300, 70)
+	b.position = Vector2(-250, -10)
+	b.size = Vector2(500, 90)
 	b.pressed.connect(_go)
 	menu.add_child(b)
 	var q := Button.new()
 	q.name = "quality"
 	q.flat = true
-	q.add_theme_font_size_override("font_size", 24)
+	q.add_theme_font_size_override("font_size", 38)
 	q.set_anchors_preset(Control.PRESET_CENTER)
 	q.position = Vector2(-250, 100)
-	q.size = Vector2(500, 50)
+	q.size = Vector2(500, 60)
 	q.pressed.connect(func(): _quality((quality + 1) % 3))
 	menu.add_child(q)
 	var x := Button.new()
 	x.text = "לצאת"
 	x.flat = true
-	x.add_theme_font_size_override("font_size", 24)
+	x.add_theme_font_size_override("font_size", 38)
 	x.set_anchors_preset(Control.PRESET_CENTER)
-	x.position = Vector2(-150, 150)
-	x.size = Vector2(300, 50)
+	x.position = Vector2(-150, 166)
+	x.size = Vector2(300, 60)
 	x.pressed.connect(func(): get_tree().quit())
 	menu.add_child(x)
-	var k := _label(menu, 22, Control.PRESET_CENTER_BOTTOM, Vector2(-800, -130), Vector2(1600, 80))
-	k.modulate.a = 0.5
-	k.text = "WASD תנועה  ·  עכבר מבט ושימוש  ·  F פנס  ·  Shift ריצה  ·  Ctrl להתכופף\n1 נפנוף  ·  2 להצביע  ·  3 אגודל  ·  4 שקט  ·  Esc הפסקה\nעדיף עם אוזניות"
+	var k := _label(menu, 32, Control.PRESET_CENTER_BOTTOM, Vector2(-900, -210), Vector2(1800, 150))
+	k.modulate.a = 0.8
+	k.text = "WASD תנועה  ·  עכבר מבט ושימוש  ·  F פנס  ·  Shift ריצה  ·  Ctrl להתכופף  ·  רווח קפיצה\n1 נפנוף  ·  2 להצביע  ·  3 אגודל  ·  4 שקט  ·  Esc הפסקה\nעדיף עם אוזניות"
 	_quality(2)
 
 func _quality(q: int) -> void:
@@ -318,6 +360,15 @@ func _begin() -> void:
 	state = "wake"
 	menu.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	hint.position.y = 420
+	for l in INTRO:
+		snd("dial", pl.global_position + Vector3.UP, -4)
+		show_hint((hint.text + "\n" if l != INTRO[0] else "") + l, 99)
+		await wait(1.9)
+	await wait(1.4)
+	hint_t = 0
+	await wait(0.9)
+	hint.position.y = 64
 	var tw := create_tween()
 	tw.tween_property(black, "color:a", 0.0, 4.0)
 	await wait(2.0)
@@ -325,7 +376,7 @@ func _begin() -> void:
 	await wait(4.0)
 	state = "ringing"
 	ringer.play()
-	show_hint("הטלפון במסדרון", 5)
+	show_hint("הטלפון במסדרון מצלצל", 5)
 
 func _pause(on: bool) -> void:
 	paused = on
@@ -352,6 +403,8 @@ func _input(e: InputEvent) -> void:
 			elif k >= KEY_0 and k <= KEY_9: _type(str(k - KEY_0))
 			elif k >= KEY_KP_0 and k <= KEY_KP_9: _type(str(k - KEY_KP_0))
 			get_viewport().set_input_as_handled()
+		elif choosing and e.physical_keycode in [KEY_1, KEY_KP_1]: choice = "y"
+		elif choosing and e.physical_keycode in [KEY_2, KEY_KP_2]: choice = "n"
 		elif e.physical_keycode == KEY_ESCAPE and not state in ["menu", "over", "ending"]: _pause(not paused)
 
 # ------------------------------------------------------------------ the lock
@@ -383,8 +436,9 @@ func _pad(root: Control) -> void:
 	t.text_direction = Control.TEXT_DIRECTION_RTL
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	t.position = Vector2(-300, 90)
-	t.size = Vector2(600, 40)
-	t.modulate.a = 0.6
+	t.size = Vector2(600, 50)
+	t.add_theme_font_size_override("font_size", 36)
+	t.modulate.a = 0.9
 	pad.add_child(t)
 
 func _open_pad() -> void:
@@ -435,8 +489,23 @@ func _used(a: Area3D) -> void:
 			w.set_room(r, not w.room_on[r])
 			snd("switch", n.global_position, -4)
 		"door": _door(a.get_meta("data"), n)
+		"look": _look(a.get_meta("data"))
+		"part":
+			snd("switch", n.global_position, -10, 0.55)
+			w.detail.toggle_part(n)
+		"lamp":
+			w.detail.push_lamp(-pl.cam.global_basis.z, 1.5)
+			snd("switch", n.global_position, -14, 0.5)
+		"fridge":
+			_swing(n, -112)
+			var li: Light3D = n.get_meta("light")
+			create_tween().tween_property(li, "light_energy", 1.5 if n.get_meta("open") else 0.0, 0.25)
+			if n.get_meta("open") and not looked.has("fridge"):
+				await wait(1.2)
+				_look("fridge")
 		"phone":
 			if state == "ringing": _call()
+			elif gran == 1: _gran()
 			else: snd("pickup", n.global_position, -6)
 		"tape":
 			if state == "bedroom" and not busy: _tape()
@@ -464,6 +533,31 @@ func _door(id: String, d: Node3D) -> void:
 				await wait(3.5)
 				payring.play()
 
+func _look(id: String) -> void:
+	looked[id] = true
+	var t: Array = LOOK[id]
+	show_hint(t[1] if dark > 0.6 and t[1] != "" else t[0], 5.5)
+
+## The phone rings again: Eran's grandmother.
+func _gran() -> void:
+	gran = 2
+	busy = true
+	ringer.stop()
+	hint_t = 0
+	snd("pickup", w.phone.global_position, -3)
+	var hs: Node3D = w.phone.get_node("handset")
+	hs.visible = false
+	await wait(0.6)
+	await say("gran1")
+	await wait(0.2)
+	await say("you1")
+	await say("gran2")
+	await wait(0.5)
+	await say("gran3")
+	snd("pickup", w.phone.global_position, -5)
+	hs.visible = true
+	busy = false
+
 func _call() -> void:
 	state = "call"
 	busy = true
@@ -489,9 +583,9 @@ func _tape() -> void:
 	var h := _loop3("tape_hiss", w.tape.global_position, -6)
 	h.play()
 	await wait(1.1)
-	await say("tape1", w.tape.global_position, "Phone")
-	await wait(0.6)
-	await say("tape2", w.tape.global_position, "Phone")
+	for i in 4:
+		await say("tape%d" % (i + 1), w.tape.global_position, "Phone")
+		await wait(0.55)
 	h.stop()
 	snd("tape_click", w.tape.global_position, -2)
 	await wait(1.2)
@@ -516,8 +610,10 @@ func _moti_door() -> void:
 	await wait(0.9)
 	var at := w.moti_door.global_position + Vector3(-0.4, 1.5, 0.5)
 	await say("door1", at, "Floor")
-	await wait(1.6)
+	await wait(0.9)
 	await say("door2", at, "Floor")
+	await wait(1.6)
+	await say("door3", at, "Floor")
 
 func _ending() -> void:
 	state = "ending"
@@ -526,10 +622,58 @@ func _ending() -> void:
 	await wait(0.8)
 	await say("end1")
 	await wait(1.4)
-	_figure(pl.global_position + pl.global_basis.z * 5.0 + Vector3.UP * 0.0, true)
+	# he has been standing behind you the whole time
+	eran = Actor.make("res://assets/chars/m16.glb")
+	add_child(eran)
+	var back := pl.global_basis.z
+	back.y = 0
+	eran.global_position = Vector3(clampf(pl.global_position.x + back.x * 2.3, -30, 5), 0.0, clampf(pl.global_position.z + back.z * 2.3, 0.7, 2.8))
+	var to := pl.global_position - eran.global_position
+	eran.rotation.y = atan2(to.x, to.z)
+	var key := OmniLight3D.new()
+	key.light_color = Color(1, 0.78, 0.55)
+	key.light_energy = 1.1
+	key.omni_range = 3.6
+	key.shadow_enabled = true
+	key.light_volumetric_fog_energy = 0
+	add_child(key)
+	key.global_position = eran.global_position + to.normalized() * 1.1 + Vector3(0.5, 2.1, 0.5)
 	await say("end2")
-	await wait(1.2)
-	snd("sting", pl.global_position, 2)
+	await wait(1.3)
+	eran.play("shrug")
+	await say("eran1", eran.global_position + Vector3(0, 1.65, 0), "Room")
+	await wait(1.1)
+	eran.play("look")
+	await say("eran2", eran.global_position + Vector3(0, 1.65, 0), "Room")
+	choosing = true
+	hint.position.y = 560
+	hint.add_theme_font_size_override("font_size", 56)
+	show_hint("1  כן          2  לא", 9999)
+	var left := 9.0
+	while choice == "" and left > 0:
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	choosing = false
+	hint_t = 0
+	hint.modulate.a = 0
+	hint.position.y = 64
+	hint.add_theme_font_size_override("font_size", 40)
+	eran.play("shrug" if choice == "n" else "idle_m")
+	await say("eran3n" if choice == "n" else "eran3y", eran.global_position + Vector3(0, 1.65, 0), "Room")
+	await wait(0.7)
+	# 03:33. The street goes out, lamp by lamp, towards you
+	snd("chime", pl.global_position, 0)
+	var ls: Array = w.street_lamps.duplicate()
+	ls.sort_custom(func(p, q): return p[0].global_position.distance_to(pl.global_position) > q[0].global_position.distance_to(pl.global_position))
+	for l in ls:
+		snd("switch", l[0].global_position, 12, 0.6)
+		l[0].light_energy = 0
+		l[1].emission_energy_multiplier = 0
+		await wait(0.55)
+	key.visible = false
+	eran.visible = false
+	await wait(0.8)
+	snd("sting", pl.global_position, 0)
 	pl.frozen = true
 	black.color.a = 1
 	await wait(3.0)
@@ -537,7 +681,7 @@ func _ending() -> void:
 	menu.get_node("go").text = "מההתחלה"
 	menu.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	show_hint("סוף הפרק הראשון", 9999)
+	show_hint("סוף הפרק הראשון\nבבוקר אף אחד לא זכר שהיה ערן. חוץ מכם.", 9999)
 	state = "over"
 
 # ------------------------------------------------------------------ things that react
@@ -546,11 +690,15 @@ func _step() -> void:
 	snd(("wet%d" % (randi() % 5)) if out else ("step%d" % (randi() % 6)), pl.global_position, -13 if out else -15, randf_range(0.9, 1.1))
 
 func _bump(_other: Node, p: RigidBody3D) -> void:
-	var v := p.linear_velocity.length()
+	var v: float = maxf(p.linear_velocity.length(), maxf(p.get_meta("v0", 0.0), p.get_meta("v1", 0.0)))
 	if state in ["menu", "wake"] or v < 1.0: return
 	if Engine.get_physics_frames() - int(p.get_meta("hit", 0)) < 8: return
 	p.set_meta("hit", Engine.get_physics_frames())
 	snd("thud%d" % (randi() % 4), p.global_position, clampf(-20 + v * 3.2, -20, 2), clampf(1.5 - p.mass * 0.4, 0.6, 1.6) * randf_range(0.92, 1.08))
+	if p.has_meta("breaks") and v > 3.6:
+		snd("shatter%d" % (randi() % 2), p.global_position, -2, randf_range(0.92, 1.1))
+		if pl.held == p: pl.held = null
+		w.detail.shatter.call_deferred(p)
 	if v > 2.0 and pl.global_position.y > 5: _angry()
 
 func _angry() -> void:
@@ -559,40 +707,25 @@ func _angry() -> void:
 	moti_wait = 9.0
 	var at := pl.global_position + Vector3(0.6, -2.6, 0.4)
 	await wait(0.7)
-	if noise < 5: snd("broom", at, 5, randf_range(0.94, 1.04))
+	if noise < 5:
+		snd("broom", at, 5, randf_range(0.94, 1.04))
+		for i in 4: get_tree().create_timer(0.3 * i).timeout.connect(func(): w.detail.push_lamp(Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), 0.16))
 	await wait(1.5)
 	if busy: return
 	await say("moti%d" % noise, at, "Floor")
 
 func _figure(at: Vector3, close: bool) -> void:
 	if ghost: ghost.queue_free()
-	ghost = load("res://assets/chars/m11.glb").instantiate()
+	ghost = Actor.make("res://assets/chars/m16.glb")
 	add_child(ghost)
 	ghost.global_position = at
 	var to := pl.global_position - at
 	ghost.rotation.y = atan2(to.x, to.z)
-	var sk: Skeleton3D = ghost.find_children("*", "Skeleton3D", true, false)[0]
-	_arms_down(sk)
 	if not close:
 		var m := ShaderMaterial.new()
 		m.shader = load("res://scripts/ghost.gdshader")
 		for mi in ghost.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count(): mi.set_surface_override_material(i, m)
-
-func _arms_down(sk: Skeleton3D) -> void:
-	for s in ["L", "R"]:
-		var a := -1
-		var b := -1
-		for i in sk.get_bone_count():
-			var n := sk.get_bone_name(i).replace("_", " ")
-			if n == "Bip01 %s UpperArm" % s: a = i
-			if n == "Bip01 %s Hand" % s: b = i
-		if a < 0 or b < 0: continue
-		var ga := sk.get_bone_global_rest(a)
-		var up: Vector3 = (sk.global_basis.inverse() * Vector3.UP).normalized()
-		var now := (sk.get_bone_global_rest(b).origin - ga.origin).normalized()
-		var side := (now - up * now.dot(up)).normalized()
-		sk.set_bone_global_pose(a, Transform3D(Basis(Quaternion(now, (-up + side * 0.16).normalized())) * ga.basis, ga.origin))
 
 func _room_at(p: Vector3) -> String:
 	if p.y < 5.5: return "stairs"
@@ -611,7 +744,7 @@ func _process(dt: float) -> void:
 	# aiming
 	var t := pl.target
 	dot.modulate.a = 0.0 if pl.frozen else (1.0 if t else 0.35)
-	prompt.text = PROMPT.get(t.get_meta("kind"), "") if t and not (t.get_meta("kind") == "phone" and state != "ringing") and not (t.get_meta("kind") == "tape" and state != "bedroom") and not (t.get_meta("kind") == "payphone" and state != "street") else ""
+	prompt.text = PROMPT.get(t.get_meta("kind"), "") if t and not (t.get_meta("kind") == "phone" and state != "ringing" and gran != 1) and not (t.get_meta("kind") == "tape" and state != "bedroom") and not (t.get_meta("kind") == "payphone" and state != "street") else ""
 	# darkness: lamps near the player and the torch
 	var here := _room_at(pl.global_position)
 	var lit := pl.torch_on
@@ -628,12 +761,21 @@ func _process(dt: float) -> void:
 			if d.dot(-pl.cam.global_basis.z) > 0.85:
 				seen[m.get_meta("id")] = true
 				if seen.size() == 1: show_hint("הסימנים מתחת לספרה: באיזה מקום היא", 6)
+	for m in w.detail.dark_mats: m.set_shader_parameter("dark", smoothstep(0.25, 1.0, dark))
+	if eran: eran.look_at_pos = pl.cam.global_position
+	# once enough has come back, somebody calls
+	if gran == 0 and seen.size() >= 2 and state == "search" and not busy:
+		gran = -1
+		get_tree().create_timer(7.0).timeout.connect(func():
+			if state == "search":
+				gran = 1
+				ringer.play())
 	if ghost and state != "ending":
 		if lit:
 			ghost.queue_free()
 			ghost = null
 			snd("sting", pl.global_position, -12, 1.2)
-	elif seen.size() >= 3 and not ghost_done and dark > 0.95 and state == "search" and here in ["living", "hall"]:
+	elif seen.size() >= 3 and not ghost_done and gran != 1 and dark > 0.95 and state == "search" and here in ["living", "hall"]:
 		ghost_done = true
 		_figure(Vector3(-0.75, World.F, -3.75) if here == "hall" else Vector3(-1.9, World.F, -5.75), false)
 	# the rain opens up outside

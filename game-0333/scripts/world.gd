@@ -18,6 +18,8 @@ var tape: Node3D
 var moti_door: Node3D
 var marks: Array[MeshInstance3D] = []
 var flicker: Array[Light3D] = []
+var street_lamps := []
+var detail: Detail
 
 func _ready() -> void:
 	_environment()
@@ -26,6 +28,9 @@ func _ready() -> void:
 	_street()
 	_furnish()
 	_marks()
+	detail = Detail.new()
+	add_child(detail)
+	detail.setup(self)
 
 # ---------------------------------------------------------------- materials
 func mat(tex: String, size := 2.0, tint := Color.WHITE, rough := 1.0, triplanar := true) -> StandardMaterial3D:
@@ -108,7 +113,7 @@ func wall(a: Vector3, b: Vector3, h: float, t: float, m: Material, holes := []) 
 
 ## Many scans hold several versions side by side; these keep one of them.
 const ONE := {
-	"vintage_suitcase": ["_01_"], "fire_hydrant": ["!aged"], "metal_trash_can": ["rust"], "pachira_aquatica_01": ["_d"],
+	"vintage_suitcase": ["_01_"], "rollershutter_door": ["!graffiti"], "rollershutter_window_01": ["!graffiti"], "fire_hydrant": ["!aged"], "metal_trash_can": ["rust"], "pachira_aquatica_01": ["_d"],
 	"shrub_02": ["_b"], "football": ["_inflated"], "bananas": ["_bunch"], "water_manhole_cover": [], "throw_pillows_01": [],
 }
 func _load(n: String) -> Node3D:
@@ -117,7 +122,7 @@ func _load(n: String) -> Node3D:
 		var want: String = ONE[n][0]
 		for mi in node.find_children("*", "MeshInstance3D", true, false):
 			var nm := String(mi.name).replace(n, "") if n != "vintage_suitcase" else String(mi.name)
-			var ok := not ("aged" in nm) if want == "!aged" else (nm.ends_with(want) if want in ["_d", "_b"] else want in nm)
+			var ok := not (want.substr(1) in nm) if want.begins_with("!") else (nm.ends_with(want) if want in ["_d", "_b"] else want in nm)
 			if not ok: mi.free()
 		var c := aabb_of(node).get_center()
 		for k in node.get_children():
@@ -674,6 +679,7 @@ func _street_lamp(p: Vector3, side: int) -> void:
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 45
 	add_child(l)
+	street_lamps.append([l, gm])
 
 func _noise() -> NoiseTexture2D:
 	var n := FastNoiseLite.new()
@@ -705,7 +711,6 @@ func _furnish() -> void:
 	# four chairs, three plates
 	model("dining_table", Vector3(-2.05, F, -2.7), 90, 0.72)
 	for c in [[-2.72, -2.3, 95], [-2.72, -3.1, 84], [-1.36, -2.25, -92], [-1.32, -3.15, -70]]: model("dining_chair_02", Vector3(c[0], F, c[1]), c[2])
-	for c in [[-2.3, -2.35, 0], [-2.3, -3.05, 40], [-1.8, -2.35, 70]]: prop("carved_wooden_plate", Vector3(c[0], F + 0.635, c[1]), 0.3, c[2], 0.8)
 	prop("wine_bottles_01", Vector3(-1.75, F + 0.635, -2.75), 0.8) if false else null
 	prop("ceramic_vase_02", Vector3(-2.05, F + 0.635, -2.7), 0.7)
 	prop("food_apple_01", Vector3(-3.85, F + 0.4, -2.05), 0.2)
@@ -922,7 +927,7 @@ func _marks() -> void:
 	for d in [
 		["mark1", Vector3(-3.0, F + 1.45, -4.93), 0.0, Vector2(1.1, 1.1)],
 		["mark2", Vector3(1.6, F + 1.65, -4.93), 0.0, Vector2(0.9, 0.9)],
-		["mark3", Vector3(-1.9, F + 1.35, -6.33), 0.0, Vector2(1.5, 1.5)],
+		["mark3", Vector3(-1.35, F + 1.35, -6.33), 0.0, Vector2(1.5, 1.5)],
 		["mark4", Vector3(-1.43, F + 1.4, -7.6), 90.0, Vector2(1.0, 1.0)],
 		["hands", Vector3(-3.45, F + 1.15, -6.335), 0.0, Vector2(0.8, 1.2)],
 	]:
