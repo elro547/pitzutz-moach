@@ -1,7 +1,7 @@
 extends Node
 ## Developer tool: walks a camera through the level and saves pictures.
 ## godot --path . res://shots.tscn -- out_dir name1,name2
-const FR := 16
+const FR := 9
 const V := {
 	"living": [Vector3(-0.7, 7.6, -3.7), Vector3(-4.4, 6.75, -1.6), 70, true],
 	"dining": [Vector3(-4.6, 7.6, -0.7), Vector3(-1.2, 6.9, -3.6), 68, true],
@@ -42,6 +42,7 @@ func _ready() -> void:
 		cam.look_at_from_position(v[0], v[1])
 		for r in w.rooms:
 			if r != "street" and r != "stairs": w.set_room(r, v[3])
+		RenderingServer.global_shader_parameter_set("gi_on", Vector4.ONE * (1.0 if v[3] else 0.0))
 		for m in w.marks: m.material_override.set_shader_parameter("dark", 0.0 if v[3] else 1.0)
 		var t := Time.get_ticks_msec()
 		for i in FR: await get_tree().process_frame

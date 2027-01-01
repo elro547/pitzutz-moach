@@ -115,6 +115,7 @@ func _lamp() -> void:
 	# the living-room lamp hangs on a real pendulum and carries its lights with it
 	lamp_pivot = Node3D.new()
 	lamp_pivot.position = Vector3(-3.0, F + World.H, -2.6)
+	lamp_pivot.add_to_group("moving")
 	add_child(lamp_pivot)
 	for c in w.get_children():
 		if c is Node3D and c != self and absf(c.position.x + 3.0) < 0.05 and absf(c.position.z + 2.6) < 0.05 and c.position.y > F + 1.7 and c.position.y < F + World.H + 0.05:
@@ -134,7 +135,12 @@ func _physics_process(dt: float) -> void:
 			if p.linear_velocity.length() > 1.0 and p.global_position.distance_to(lamp_pivot.global_position + Vector3(0, -0.85, 0)) < 0.42 and lamp_vel.length() < 1.5: push_lamp(p.linear_velocity * 0.45)
 		lamp_vel += (-lamp_ang * 11.5 - lamp_vel * 0.32) * dt
 		lamp_ang = (lamp_ang + lamp_vel * dt).limit_length(0.95)
-		lamp_pivot.rotation = Vector3(lamp_ang.x, 0, lamp_ang.y)
+		# a lamp at rest must be truly still: every move makes all shadows around it redraw
+		if lamp_ang.length() + lamp_vel.length() < 0.004:
+			lamp_ang = Vector2.ZERO
+			lamp_vel = Vector2.ZERO
+		var r := Vector3(lamp_ang.x, 0, lamp_ang.y)
+		if not r.is_equal_approx(lamp_pivot.rotation): lamp_pivot.rotation = r
 	for i in laundry.size():
 		var t := Time.get_ticks_msec() * 0.001
 		laundry[i].rotation.x = sin(t * 1.1 + i * 1.7) * 0.07 + sin(t * 2.7 + i) * 0.03
@@ -302,6 +308,7 @@ func _fridge() -> void:
 	l.light_energy = 0.0
 	l.omni_range = 2.6
 	l.shadow_enabled = true
+	l.set_meta("fridge", true)
 	w.add_child(l)
 	d.set_meta("light", l)
 	var pl := Node3D.new()
@@ -427,6 +434,7 @@ func _street_life() -> void:
 	for i in 4:
 		var n := Node3D.new()
 		n.position = Vector3(6.6 + i * 0.72, 4.53, -3.2)
+		n.add_to_group("moving")
 		add_child(n)
 		var before := w.get_child_count()
 		w._drape(Vector3(-0.27, -0.75 - 0.12 * (i % 3), 0), Vector3(0.27, 0, 0))

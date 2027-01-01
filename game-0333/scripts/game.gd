@@ -79,6 +79,7 @@ var hint_t := 0.0
 var paused := false
 var quality := 2
 var flick := 0.0
+var level := 1          # 0 calm, 1 normal, 2 brave
 var eran: Actor
 var gran := 0
 var choice := ""
@@ -94,6 +95,8 @@ func _ready() -> void:
 	add_child(w)
 	pl = Player.new()
 	add_child(pl)
+	if Lit.ready():
+		for m in pl.find_children("*", "MeshInstance3D", true, false): Optimize.convert_node(m)
 	pl.global_position = Vector3(-3.0, World.F + 0.02, -4.2)
 	pl.rotation.y = 0.35
 	pl.used.connect(_used)
@@ -289,6 +292,10 @@ func _ui() -> void:
 	goal.size = Vector2(580, 200)
 	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(goal)
+	fps_label = _label(root, 26, Control.PRESET_TOP_LEFT, Vector2(24, 20), Vector2(160, 40))
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	fps_label.text_direction = Control.TEXT_DIRECTION_LTR
+	fps_label.modulate = Color(0.7, 1, 0.8, 0.75)
 	_pad(root)
 	black = ColorRect.new()
 	black.color = Color.BLACK
@@ -356,14 +363,54 @@ func _quality(q: int) -> void:
 	quality = q
 	menu.get_node("quality").text = "גרפיקה: " + ["קלה", "בינונית", "מלאה"][q]
 	var e: Environment = w.get_node("Env").environment
-	e.sdfgi_enabled = q > 0
-	e.ambient_light_energy = 0.35 if q > 0 else 1.6
+	if not Lit.ready():
+		e.sdfgi_enabled = q > 0
+		e.ambient_light_energy = 0.35 if q > 0 else 1.6
 	e.ssil_enabled = false
-	e.ssr_enabled = q > 0
+	e.ssao_enabled = q > 0
 	e.volumetric_fog_enabled = q > 0
-	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
-	get_viewport().scaling_3d_scale = [0.6, 0.72, 1.0][q]
-	get_viewport().use_taa = q == 2
+	e.glow_enabled = true
+	var vp := get_viewport()
+	vp.use_taa = q > 0
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	Optimize.shadow_slots(vp, [2048, 4096, 8192][q])
+	scale_max = [0.75, 1.0, 1.0][q]
+	scale_now = scale_max
+	vp.scaling_3d_scale = scale_now
+	_save_settings()
+
+## Keeps the game smooth by itself: when frames get slow the picture is drawn a little
+## smaller and sharpened back up, and it grows again as soon as there is room.
+var scale_max := 1.0
+var scale_now := 1.0
+var target_fps := 60
+var slow := 0.0
+var fps_label: Label
+var fps_on := true
+func _smooth(dt: float) -> void:
+	if fps_label: fps_label.text = "%d FPS" % Engine.get_frames_per_second() if fps_on else ""
+	if DisplayServer.get_name() == "headless" or paused or state == "menu": return
+	var ms := dt * 1000.0
+	slow = lerpf(slow, ms, 0.04)
+	var want := 1000.0 / target_fps
+	if slow > want * 1.1 and scale_now > 0.62:
+		scale_now = maxf(0.62, scale_now - 0.04)
+		slow = want
+		get_viewport().scaling_3d_scale = scale_now
+	elif slow < want * 0.72 and scale_now < scale_max:
+		scale_now = minf(scale_max, scale_now + 0.03)
+		slow = want * 0.9
+		get_viewport().scaling_3d_scale = scale_now
+
+func _save_settings() -> void:
+	if state == "": return
+	var c := ConfigFile.new()
+	c.load("user://settings.cfg")
+	c.set_value("video", "quality", quality)
+	c.set_value("video", "fps", fps_on)
+	c.set_value("game", "level", level)
+	c.save("user://settings.cfg")
 
 func _go() -> void:
 	if state == "menu":
@@ -641,6 +688,8 @@ func _ending() -> void:
 	# he has been standing behind you the whole time
 	eran = Actor.make("res://assets/chars/m16.glb")
 	add_child(eran)
+	if Lit.ready():
+		for m in eran.find_children("*", "MeshInstance3D", true, false): Optimize.convert_node(m)
 	var back := pl.global_basis.z
 	back.y = 0
 	eran.global_position = Vector3(clampf(pl.global_position.x + back.x * 2.3, -30, 5), 0.0, clampf(pl.global_position.z + back.z * 2.3, 0.7, 2.8))
@@ -774,6 +823,11 @@ func _goal() -> void:
 	if goal.text != full: goal.text = full
 	goal.visible = t != "" and not pad.visible and not menu.visible
 
+func _lamp_level(r: String) -> float:
+	if not w.room_on[r]: return 0.0
+	var l: Light3D = w.rooms[r][0]
+	return l.light_energy / maxf(0.001, l.get_meta("e", l.light_energy))
+
 func _room_at(p: Vector3) -> String:
 	if p.y < 5.5: return "stairs"
 	if p.x > 3: return "stairs"
@@ -783,6 +837,7 @@ func _room_at(p: Vector3) -> String:
 
 func _process(dt: float) -> void:
 	moti_wait -= dt
+	_smooth(dt)
 	if not paused and state != "menu": clock_t += dt * 1.15
 	if w.clock_hands.has("s"):
 		w.clock_hands["s"].rotation.z = -floorf(fmod(clock_t, 60)) / 60.0 * TAU
@@ -827,11 +882,13 @@ func _process(dt: float) -> void:
 	elif seen.size() >= 3 and not ghost_done and gran == 2 and dark > 0.95 and state == "search" and here in ["living", "hall"]:
 		ghost_done = true
 		_figure(Vector3(-0.75, World.F, -3.75) if here == "hall" else Vector3(-1.9, World.F, -5.75), false)
+	w.get_node("Env").environment.ssr_enabled = quality == 2 and pl.global_position.y < 2.6
 	# the rain opens up outside
 	var out := pl.global_position.y < 2.6 and (pl.global_position.x > 6.05 or pl.global_position.z > 0.0)
 	var lp: AudioEffectLowPassFilter = AudioServer.get_bus_effect(AudioServer.get_bus_index("Out"), 0)
 	lp.cutoff_hz = lerpf(lp.cutoff_hz, 14000.0 if out else 850.0, dt * 3)
 	rain.volume_db = lerpf(rain.volume_db, -5.0 if out else -13.0, dt * 3)
+	RenderingServer.global_shader_parameter_set("gi_on", Vector4(_lamp_level("living"), _lamp_level("kitchen"), _lamp_level("hall"), _lamp_level("bedroom")))
 	# tired bulbs
 	flick -= dt
 	if flick < 0:

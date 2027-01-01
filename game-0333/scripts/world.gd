@@ -20,6 +20,8 @@ var marks: Array[MeshInstance3D] = []
 var flicker: Array[Light3D] = []
 var street_lamps := []
 var detail: Detail
+var occluders := []     # solid boxes that hide what is behind them
+var raw := false         # true: leave everything as built, for the light baker
 
 func _ready() -> void:
 	_environment()
@@ -31,6 +33,7 @@ func _ready() -> void:
 	detail = Detail.new()
 	add_child(detail)
 	detail.setup(self)
+	if not raw: Optimize.run(self)
 
 # ---------------------------------------------------------------- materials
 func mat(tex: String, size := 2.0, tint := Color.WHITE, rough := 1.0, triplanar := true) -> StandardMaterial3D:
@@ -101,6 +104,9 @@ func wall(a: Vector3, b: Vector3, h: float, t: float, m: Material, holes := []) 
 	var y := a.y
 	var put := func(p0: float, p1: float, y0: float, y1: float):
 		if p1 - p0 < 0.005 or y1 - y0 < 0.005: return
+		if (p1 - p0) * (y1 - y0) > 1.6:
+			var c0 := Vector3((p0 + p1) / 2, y + (y0 + y1) / 2, a.z) if along_x else Vector3(a.x, y + (y0 + y1) / 2, (p0 + p1) / 2)
+			occluders.append({"xf": Transform3D(Basis(), c0), "size": Vector3(p1 - p0, y1 - y0, t * 0.5) if along_x else Vector3(t * 0.5, y1 - y0, p1 - p0)})
 		if along_x: box(Vector3(p0, y + y0, a.z - t / 2), Vector3(p1, y + y1, a.z + t / 2), m)
 		else: box(Vector3(a.x - t / 2, y + y0, p0), Vector3(a.x + t / 2, y + y1, p1), m)
 	var c := s
@@ -292,7 +298,7 @@ func door(id: String, hinge: Vector3, yaw: float, w: float, h: float, m: Materia
 func frame(along_x: bool, s: float, e: float, at: float, top: float, y: float, t: float, m: Material) -> void:
 	var d := t / 2 + 0.015
 	var w := 0.07
-	for r in [[s - w, s, 0.0, top + w], [e, e + w, 0.0, top + w], [s, e, top, top + w]]:
+	for r in [[s - w, s + 0.006, 0.0, top + w], [e - 0.006, e + w, 0.0, top + w], [s, e, top - 0.006, top + w]]:
 		if along_x: box(Vector3(r[0], y + r[2], at - d), Vector3(r[1], y + r[3], at + d), m, false)
 		else: box(Vector3(at - d, y + r[2], r[0]), Vector3(at + d, y + r[3], r[1]), m, false)
 
@@ -331,6 +337,7 @@ func _flat() -> void:
 	box(Vector3(-6, F - 0.2, -10), Vector3(3, F, -5), terr)
 	box(Vector3(-6 + t / 2, F, -10 + t / 2), Vector3(-1.5 - t / 2, F + 0.012, -6.4 - t / 2), parq, false)
 	box(Vector3(-6, F + H, -10), Vector3(3, F + H + 0.15, 0), ceil_m)
+	for oy in [F - 0.1, F + H + 0.07]: occluders.append({"xf": Transform3D(Basis(), Vector3(-1.5, oy, -5)), "size": Vector3(8.8, 0.08, 9.6)})
 	# outer walls
 	var win := [[-5.35, -3.65, 0.75, 2.25], [-2.35, -0.65, 0.75, 2.25], [0.65, 2.35, 0.95, 2.25]]
 	wall(Vector3(-6, F, -0.13), Vector3(0, F, -0.13), H, 0.2, plaster, win.slice(0, 2))
@@ -504,6 +511,7 @@ func _kit(part: String, xf: Transform3D, override: Material = null, glass: Mater
 	m.mesh = kit[part]
 	m.transform = xf
 	m.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # the solid bulk behind casts for it
 	if override: m.material_override = override
 	elif part.begins_with("window") or part.begins_with("door"):
 		for i in m.mesh.get_surface_count():
@@ -556,6 +564,7 @@ func _facade(xf: Transform3D, n: int, floors: int, seed_: int, wall_m: Material,
 	if bulk:
 		var bk := box(Vector3(-3.0 * n - 0.06, 0, -7.0), Vector3(0.06, 3.0 * floors + 0.15, -0.35), flat_mat(Color(0.05, 0.05, 0.05), 1.0), false)
 		bk.transform = xf * bk.transform
+		occluders.append({"xf": bk.transform, "size": bk.mesh.size * Vector3(0.98, 0.98, 0.9)})
 	var body := StaticBody3D.new()
 	var c := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
@@ -568,6 +577,7 @@ func _facade(xf: Transform3D, n: int, floors: int, seed_: int, wall_m: Material,
 func _street() -> void:
 	var road := ShaderMaterial.new()
 	road.shader = load("res://scripts/wet.gdshader")
+	road.set_meta("ground", true)
 	road.set_shader_parameter("albedo_t", load("res://assets/tex/asphalt_02_diff.jpg"))
 	road.set_shader_parameter("normal_t", load("res://assets/tex/asphalt_02_nor.jpg"))
 	road.set_shader_parameter("arm_t", load("res://assets/tex/asphalt_02_arm.jpg"))
@@ -960,7 +970,7 @@ func _environment() -> void:
 	sky.sky_material = pm
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	e.ambient_light_energy = 0.35
+	e.ambient_light_energy = 0.35 if not Lit.ready() else 1.0
 	e.tonemap_mode = Environment.TONE_MAPPER_AGX
 	e.tonemap_exposure = 1.15
 	e.ssao_enabled = true
@@ -970,7 +980,7 @@ func _environment() -> void:
 	e.ssil_intensity = 0.8
 	e.ssr_enabled = true
 	e.ssr_max_steps = 48
-	e.sdfgi_enabled = true
+	e.sdfgi_enabled = not Lit.ready()
 	e.sdfgi_use_occlusion = true
 	e.sdfgi_min_cell_size = 0.1
 	e.sdfgi_cascades = 5
