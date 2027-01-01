@@ -34,6 +34,7 @@ const GI := """
 global uniform sampler3D gi_inside_rooms : filter_linear, repeat_disable;
 global uniform sampler3D gi_inside_always : filter_linear, repeat_disable;
 global uniform sampler3D gi_outside : filter_linear, repeat_disable;
+global uniform sampler3D gi_shop : filter_linear, repeat_disable;
 global uniform vec4 gi_on;
 global uniform vec3 gi_tint0; global uniform vec3 gi_tint1; global uniform vec3 gi_tint2; global uniform vec3 gi_tint3;
 vec4 gi_side(sampler3D v, vec3 q, vec3 size, float side) {
@@ -51,6 +52,11 @@ vec3 gi_light(vec3 p, vec3 n) {
 		vec4 r = (gi_side(gi_inside_rooms, q, size, s.x) * w.x + gi_side(gi_inside_rooms, q, size, s.y) * w.y + gi_side(gi_inside_rooms, q, size, s.z) * w.z) * gi_on;
 		vec3 a = gi_side(gi_inside_always, q, size, s.x).rgb * w.x + gi_side(gi_inside_always, q, size, s.y).rgb * w.y + gi_side(gi_inside_always, q, size, s.z).rgb * w.z;
 		return a + gi_tint0 * r.x + gi_tint1 * r.y + gi_tint2 * r.z + gi_tint3 * r.w;
+	}
+	if (pi.x > -2.69 && pi.x < 3.27 && pi.y > -0.05 && pi.y < 3.2 && pi.z > 13.42 && pi.z < 18.25) {
+		vec3 q = (pi - vec3(-2.9, -0.15, 13.0)) / 0.24;
+		vec3 size = vec3(28.0, 17.0, 24.0);
+		return gi_side(gi_shop, q, size, s.x).rgb * w.x + gi_side(gi_shop, q, size, s.y).rgb * w.y + gi_side(gi_shop, q, size, s.z).rgb * w.z;
 	}
 	vec3 q = p + n * 0.6 - vec3(-43.0, -0.4, -13.0);
 	vec3 size = vec3(87.0, 15.0, 30.0);

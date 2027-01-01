@@ -93,9 +93,7 @@ func _process(dt: float) -> void:
 	if not gone: torch.visible = bool(flags & 1)
 	torch.rotation.x = pitch
 	body.scale.y = lerpf(body.scale.y, 0.72 if flags & 2 else 1.0, dt * 8)
-	body.fps = 15.0 if body.clip != "walk_m" else clampf(speed * 13.0, 8, 44)
-	if speed > 0.5 and body.clip in ["idle_m", "look"]: body.play("walk_m", "walk_m")
-	elif speed < 0.25 and body.clip == "walk_m": body.play("idle_m")
+	if speed > 0.35 or body.clip in ["walk_m", "run_m"]: body.stride(speed)
 	body.look_at_pos = global_transform * Vector3(0, 1.62 + tan(pitch) * 3.0, -3.0)
 	loud = maxf(0, loud - dt * 3)
 	tag.modulate = Color(0.6, 1, 0.8, 0.95) if loud > 0 else Color(1, 1, 1, 0.75)

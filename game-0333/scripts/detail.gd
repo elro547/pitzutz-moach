@@ -414,10 +414,11 @@ func neon(pos: Vector3, yaw: float, size: Vector2, c: Color) -> void:
 func _shops() -> void:
 	# Mazal's nut shop, across the street
 	var s := w.mat("concrete_wall_004", 2.0, Color(0.5, 0.48, 0.44), 0.8)
-	w.box(Vector3(-2.7, 0, 13.1), Vector3(3.3, 3.25, 13.5), s)
+	w.wall(Vector3(-2.7, 0, 13.3), Vector3(3.3, 0, 13.3), 3.25, 0.4, s, [[1.64, 2.76, 0.0, 2.42]])
+	_shop_inside()
 	w.box(Vector3(-2.8, 2.52, 12.86), Vector3(3.4, 3.2, 13.1), w.painted("rusty_painted_metal", 2.0, Color(0.14, 0.06, 0.05), 0.5))
 	neon(Vector3(0.3, 2.86, 12.84), 180, Vector2(3.0, 0.64), Color(1.0, 0.22, 0.12))
-	for x in [-1.55, 0.6, 2.2]:
+	for x in [-1.55, 0.6]:
 		var n := w._load("rollershutter_window_01" if x != 2.2 else "rollershutter_door")
 		n.position = Vector3(x, 0.5 if x != 2.2 else 0.05, 13.12)
 		n.rotation_degrees.y = 180
@@ -433,6 +434,68 @@ func _shops() -> void:
 	w.model("plastic_crate_01", Vector3(2.92, 0.26, 12.62), 40)
 	w.model("plastic_monobloc_chair_01", Vector3(-2.1, 0, 12.3), 170)
 	w.model("security_camera_01", Vector3(3.1, 3.3, 12.95), 200, 1, false)
+
+var shop_door: Node3D
+var shop_light: OmniLight3D
+func _shop_inside() -> void:
+	# sacks of seeds, scales, jars up to the ceiling: forty years in one room
+	var wall_m := w.mat("worn_plaster_wall", 2.4, Color(0.74, 0.66, 0.5))
+	var tile := w.mat("marble_mosaic_tiles", 1.4, Color(0.8, 0.74, 0.66), 0.5)
+	var wood := w.mat("dark_wood", 1.0, Color(0.6, 0.48, 0.36), 0.7)
+	w.box(Vector3(-2.7, -0.2, 13.1), Vector3(3.3, 0.006, 18.3), tile)
+	w.box(Vector3(-2.7, 3.15, 13.5), Vector3(3.3, 3.3, 18.3), w.mat("white_plaster_02", 3.0, Color(0.62, 0.56, 0.45)))
+	w.wall(Vector3(-2.7, 0, 13.5), Vector3(-2.7, 0, 18.3), 3.2, 0.12, wall_m)
+	w.wall(Vector3(3.28, 0, 13.5), Vector3(3.28, 0, 18.3), 3.2, 0.12, wall_m)
+	w.wall(Vector3(-2.7, 0, 18.26), Vector3(3.3, 0, 18.26), 3.2, 0.12, wall_m)
+	shop_door = w.door("shop", Vector3(1.66, 0, 13.3), 0, 1.08, 2.38, w.painted("rusty_painted_metal", 1.6, Color(0.2, 0.05, 0.04), 0.5))
+	# the counter and what stands on it
+	w.box(Vector3(-2.0, 0, 15.9), Vector3(1.3, 0.96, 16.45), wood)
+	w.box(Vector3(-2.06, 0.96, 15.84), Vector3(1.36, 1.0, 16.5), w.mat("marble_tiles", 1.2, Color(0.8, 0.76, 0.7), 0.4))
+	w.model("vintage_grandfather_clock_01", Vector3(2.85, 0, 17.9), -135)
+	w.model("plastic_monobloc_chair_01", Vector3(-2.1, 0, 14.3), 130)
+	w.model("wooden_bookshelf_worn", Vector3(2.96, 0, 15.1), -90)
+	var brass := w.flat_mat(Color(0.62, 0.47, 0.22), 0.3, 1.0)
+	w.box(Vector3(0.52, 1.0, 16.05), Vector3(0.78, 1.05, 16.25), brass, false)
+	w.box(Vector3(0.64, 1.05, 16.14), Vector3(0.66, 1.4, 16.16), brass, false)
+	w.box(Vector3(0.42, 1.38, 16.14), Vector3(0.88, 1.395, 16.16), brass, false)
+	for x in [0.42, 0.88]:
+		var pan := Node3D.new()
+		pan.position = Vector3(x, 1.18, 16.15)
+		w.add_child(pan)
+		w._lathe(pan, [[0.0, 0.0], [0.0, 0.05], [0.03, 0.09], [0.03, 0.085], [0.006, 0.0]], brass, Vector3.ONE)
+	# jars on shelves behind her
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.7, 0.8, 0.78, 0.2)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.06
+	glass.metallic_specular = 0.9
+	var nuts := [Color(0.45, 0.28, 0.12), Color(0.7, 0.58, 0.38), Color(0.12, 0.1, 0.09), Color(0.34, 0.4, 0.14), Color(0.55, 0.16, 0.08), Color(0.62, 0.42, 0.2)]
+	for y in [1.15, 1.62, 2.09, 2.56]:
+		w.box(Vector3(-2.55, y - 0.03, 17.86), Vector3(2.2, y, 18.18), wood, false)
+		var x := -2.35
+		while x < 2.05:
+			if r.randf() < 0.88:
+				var j := Node3D.new()
+				j.position = Vector3(x, y, 18.02)
+				w.add_child(j)
+				var fill := r.randf_range(0.08, 0.24)
+				w._lathe(j, [[0.005, 0.0], [0.005, 0.082], [fill, 0.082], [fill + 0.012, 0.0]], w.flat_mat(nuts[r.randi() % 6] * r.randf_range(0.8, 1.15), 0.85), Vector3.ONE)
+				w._lathe(j, [[0.0, 0.0], [0.0, 0.088], [0.27, 0.088], [0.3, 0.065], [0.31, 0.065]], glass, Vector3.ONE)
+				w._lathe(j, [[0.305, 0.0], [0.305, 0.07], [0.335, 0.07], [0.34, 0.0]], w.flat_mat(Color(0.5, 0.08, 0.06) if r.randf() < 0.4 else Color(0.4, 0.38, 0.33), 0.4, 0.6), Vector3.ONE)
+			x += 0.235
+	# open sacks on the floor
+	for c in [[-2.2, 15.1, 0], [-1.55, 15.35, 1], [-0.9, 15.3, 4], [2.3, 16.6, 5], [2.35, 17.3, 3]]:
+		var s := Node3D.new()
+		s.position = Vector3(c[0], 0, c[1])
+		w.add_child(s)
+		w._lathe(s, [[0.0, 0.0], [0.0, 0.2], [0.12, 0.27], [0.4, 0.25], [0.5, 0.29], [0.53, 0.27], [0.5, 0.23]], w.mat("rough_linen", 0.5, Color(0.66, 0.55, 0.38)), Vector3.ONE)
+		w._lathe(s, [[0.44, 0.245], [0.49, 0.16], [0.52, 0.0]], w.flat_mat(nuts[c[2]], 0.9), Vector3.ONE)
+	for x in [-1.2, 1.2]:
+		w.bulb("shop", Vector3(x, 2.35, 15.2), 0.05)
+		w.box(Vector3(x - 0.005, 2.4, 15.195), Vector3(x + 0.005, 3.15, 15.205), w.flat_mat(Color(0.05, 0.05, 0.05)), false)
+	shop_light = w.lamp("shop", Vector3(0, 2.25, 15.2), Color(1, 0.7, 0.4), 2.2, 7.0)
 
 func _street_life() -> void:
 	for c in [[Vector3(-6, 7.9, 0.1), Vector3(-9, 7.2, 13.2), 1.1], [Vector3(-5.7, 7.9, 0.1), Vector3(-8.5, 7.4, 13.2), 1.4], [Vector3(6, 8.6, 0.1), Vector3(9, 8.0, 13.2), 1.0], [Vector3(-3, 6.2, 13.2), Vector3(9, 6.0, 13.2), 0.35], [Vector3(6.1, 5.6, -4), Vector3(9.4, 5.9, -5), 0.25], [Vector3(-21, 8, 0.1), Vector3(-17, 7.6, 13.2), 1.2], [Vector3(22, 7.9, 0.1), Vector3(18, 7.8, 13.2), 1.2]]: cable(c[0], c[1], c[2])

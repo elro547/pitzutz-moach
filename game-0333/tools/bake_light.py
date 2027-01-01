@@ -89,4 +89,6 @@ for i in range(4): c = v[i].reshape(-1, 3).sum(0); c = c / max(1e-9, c @ LUM); t
 put('inside_rooms', rgba, sz, lo, .24, {'tint': tint}); put('inside_always', np.concatenate([v[4], np.ones(v[4].shape[:4] + (1,))], -1), sz, lo, .24)
 v, sz, lo = bake('outside', (-43, -.4, -13), (43, 13, 16), 1.0, ['always'], RAYS * 2, lambda P: P[:, 1] > -.5)
 put('outside', np.concatenate([v[0], np.ones(v[0].shape[:4] + (1,))], -1), sz, lo, 1.0)
+v, sz, lo = bake('shop', (-2.9, -.15, 13.0), (3.5, 3.45, 18.5), .24, ['always'], RAYS, lambda P: P[:, 1] > -1)
+put('shop', np.concatenate([v[0], np.ones(v[0].shape[:4] + (1,))], -1), sz, lo, .24)
 json.dump(meta, open('assets/light/light.json', 'w')); print('done', round(time.time() - t0), 's')

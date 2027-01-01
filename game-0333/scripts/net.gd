@@ -172,7 +172,7 @@ func send(what: String, args: Array) -> void: _event.rpc(what, args)
 @rpc("any_peer", "call_local", "reliable")
 func _event(what: String, args: Array) -> void:
 	var from := multiplayer.get_remote_sender_id()
-	if what in ["begin", "round", "erase"] and from != 1: return
+	if what in ["begin", "round", "erase", "caught", "alert", "boom"] and from != 1: return
 	g._on_event(what, args)
 
 @rpc("any_peer", "unreliable_ordered")
@@ -188,6 +188,18 @@ func _prop(i: int, t: Transform3D, v: Vector3) -> void:
 	p.global_transform = p.global_transform.interpolate_with(t, 0.6)
 	p.linear_velocity = v
 	p.set_meta("theirs", Engine.get_physics_frames())
+
+@rpc("authority", "unreliable_ordered", "call_remote", 3)
+func send_guards(a: Array, clock: float) -> void:
+	var l: Array = g.market.guards
+	g.market.clock = clock
+	for i in mini(a.size(), l.size()):
+		l[i].net_to = a[i][0]
+		l[i].net_yaw = a[i][1]
+		if a[i][2] == "blind" and l[i].mode != "blind": l[i].body.play("angry", "angry")
+		elif l[i].mode == "blind" and a[i][2] != "blind": l[i].body.play("idle_m")
+		l[i].mode = a[i][2]
+		l[i].sus = a[i][3]
 
 @rpc("any_peer", "unreliable", "call_remote", 2)
 func _voice(d: PackedByteArray) -> void:

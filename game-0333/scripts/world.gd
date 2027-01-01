@@ -546,7 +546,7 @@ func lit_glass(r: RandomNumberGenerator) -> StandardMaterial3D:
 	return m
 
 ## One house front of n three-metre bays. xf's origin is its right end when facing it.
-func _facade(xf: Transform3D, n: int, floors: int, seed_: int, wall_m: Material, skip := {}, bulk := true) -> void:
+func _facade(xf: Transform3D, n: int, floors: int, seed_: int, wall_m: Material, skip := {}, bulk := true, solid := true) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_
 	for i in n:
@@ -575,6 +575,7 @@ func _facade(xf: Transform3D, n: int, floors: int, seed_: int, wall_m: Material,
 		var bk := box(Vector3(-3.0 * n - 0.06, 0, -7.0), Vector3(0.06, 3.0 * floors + 0.15, -0.35), flat_mat(Color(0.05, 0.05, 0.05), 1.0), false)
 		bk.transform = xf * bk.transform
 		occluders.append({"xf": bk.transform, "size": bk.mesh.size * Vector3(0.98, 0.98, 0.9)})
+	if not solid: return
 	var body := StaticBody3D.new()
 	var c := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
@@ -611,6 +612,17 @@ func _street() -> void:
 		var use: Material = paint if k > 7 and k < 18 else curb
 		box(Vector3(cx + 0.01, -0.5, 3.0), Vector3(cx + 2.99, 0.01, 3.2), use)
 		box(Vector3(cx + 0.01, -0.5, 10.2), Vector3(cx + 2.99, 0.01, 10.4), curb)
+	# feet can step up onto the pavement
+	for z in [3.38, 10.02]:
+		var rb := StaticBody3D.new()
+		var rc := CollisionShape3D.new()
+		var rs := BoxShape3D.new()
+		rs.size = Vector3(84, 0.06, 0.5)
+		rc.shape = rs
+		rb.add_child(rc)
+		rb.position = Vector3(0, -0.09, z)
+		rb.rotation.x = 0.38 if z < 6 else -0.38
+		add_child(rb)
 	var s1 := mat("white_stucco", 3.0, Color(0.62, 0.58, 0.5))
 	var s2 := mat("beige_wall_001", 3.0, Color(0.66, 0.6, 0.52))
 	var s3 := mat("worn_plaster_wall", 3.0, Color(0.7, 0.66, 0.6))
@@ -632,7 +644,8 @@ func _street() -> void:
 	# other side
 	_facade(Transform3D(B, Vector3(-36, 0, 13.4)), 6, 3, 11, s2)
 	_facade(Transform3D(B, Vector3(-17.9, 0, 13.4)), 5, 4, 12, s1)
-	_facade(Transform3D(B, Vector3(-2.8, 0, 13.4)), 4, 3, 13, s3)
+	_facade(Transform3D(B, Vector3(-2.8, 0, 13.4)), 4, 3, 13, s3, {Vector2i(0, 0): 1, Vector2i(1, 0): 1}, false, false)
+	_shop_shell()
 	_facade(Transform3D(B, Vector3(9.3, 0, 13.4)), 6, 4, 14, s2)
 	_facade(Transform3D(B, Vector3(27.4, 0, 13.4)), 4, 3, 15, s1)
 	_facade(Transform3D(Basis(Vector3.UP, PI / 2), Vector3(-L, 0, -1.0)), 6, 4, 21, s1)
@@ -665,6 +678,15 @@ func _street() -> void:
 	flicker.append(pl)
 	model("industrial_wall_lamp", Vector3(6.12, 2.45, -5.85), 90, 1, false)
 	lamp("street", Vector3(6.55, 2.5, -5.85), Color(1, 0.62, 0.3), 1.6, 7.0)
+
+## The house over Mazal's shop: solid everywhere except the room behind the shutters.
+func _shop_shell() -> void:
+	var dk := flat_mat(Color(0.05, 0.05, 0.05), 1.0)
+	for b in [[Vector3(-2.86, 3.3, 13.75), Vector3(9.26, 9.15, 20.4)], [Vector3(3.35, 0, 13.75), Vector3(9.26, 3.3, 20.4)], [Vector3(-2.86, 0, 18.3), Vector3(3.35, 3.3, 20.4)]]:
+		box(b[0], b[1], dk)
+		occluders.append({"xf": Transform3D(Basis(), (b[0] + b[1]) / 2), "size": (b[1] - b[0]) * 0.97})
+	box(Vector3(3.3, 0, 13.25), Vector3(9.2, 9, 13.75), dk)
+	box(Vector3(-2.86, 3.3, 13.45), Vector3(3.3, 9, 13.75), dk)
 
 func _own_front(s1: Material) -> void:
 	# the front of flat 5 seen from outside, around its real windows

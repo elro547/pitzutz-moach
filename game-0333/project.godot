@@ -41,6 +41,10 @@ gi_inside_always={
 "type": "sampler3D",
 "value": ""
 }
+gi_shop={
+"type": "sampler3D",
+"value": ""
+}
 gi_outside={
 "type": "sampler3D",
 "value": ""

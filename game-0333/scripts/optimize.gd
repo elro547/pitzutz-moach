@@ -11,14 +11,14 @@ static func run(w: World) -> void:
 	_lights(w)
 	_occluders(w)
 
-static func _moving(n: Node, w: World) -> bool:
+static func _moving(n: Node, w: Node3D) -> bool:
 	while n != w:
 		if n is RigidBody3D or n is AnimatableBody3D or n.is_in_group("moving") or n.has_meta("yaw") or n.has_meta("rest"): return true
 		n = n.get_parent()
 	return false
 
 ## Merge still boxes, by material and by part of the map.
-static func _boxes(w: World, baked: bool) -> void:
+static func _boxes(w: Node3D, baked: bool) -> void:
 	var groups := {}
 	for mi in w.find_children("*", "MeshInstance3D", true, false):
 		if not (mi.mesh is BoxMesh) or _moving(mi, w) or not mi.is_visible_in_tree(): continue
@@ -72,7 +72,7 @@ static func _boxes(w: World, baked: bool) -> void:
 		w.add_child(o)
 
 ## The same scan used many times becomes one instanced draw for each stretch of street.
-static func _repeats(w: World) -> void:
+static func _repeats(w: Node3D) -> void:
 	var groups := {}
 	for mi in w.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or mi.mesh is PrimitiveMesh or String(mi.name).begins_with("merged_") or mi.skin != null or _moving(mi, w) or not mi.is_visible_in_tree(): continue

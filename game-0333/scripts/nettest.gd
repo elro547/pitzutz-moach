@@ -65,6 +65,30 @@ func _ready() -> void:
 		g.pl.pitch = atan2(to.y, Vector2(to.x, to.z).length())
 	say(await till(func(): return g.net.erased == 0, 25), "looking for them in the dark brings them back")
 	say(await till(func(): return g.w.entry_door.get_meta("open"), 5), "and the way out opens")
+	# the market, guarded by the host, seen by both
+	g.stay = true
+	g.event("begin", ["market", 1, 5]) if host else null
+	say(await till(func(): return g.state == "market" and g.market.guards.size() == 3, 12), "the market opens for both")
+	g.market.phase = "hunt"
+	g.busy = false
+	g.pl.global_position = Vector3(0.5 if host else 1.5, 0.05, 15.0)
+	await w8(2.5)
+	var gp: Vector3 = g.market.guards[0].global_position
+	await w8(3.0)
+	say(g.market.guards[0].global_position.distance_to(gp) > 0.2 or g.market.guards[1].global_position.distance_to(Vector3(20, -0.1, 6.7)) > 0.3, "guards walk on both computers")
+	if not host: g.event("take", [g.market.right])
+	say(await till(func(): return g.market.jars[g.market.right].taken, 6) and (g.market.mine >= 0) != host, "one takes the jar, the other sees it gone")
+	await w8(1.0)
+	# the hot phone
+	if host: g.event("begin", ["hot", 1])
+	say(await till(func(): return g.state == "hot" and g.hot.holder != 0, 10), "the phone rings in somebody's hand")
+	var first: int = g.hot.holder
+	await w8(1.5)
+	g.pl.global_position = Vector3(-3.0, 6.05, -4.1)
+	say(await till(func(): return g.hot.holder != first, 8), "touching passes it on")
+	await w8(0.5)
+	if host: g.hot.left = 0.01
+	say(await till(func(): return g.hot.out.size() == 1, 8), "when it stops, one is forgotten")
 	await w8(1.0 if host else 0.3)
 	print("RESULT failures: ", bad)
 	get_tree().quit(bad)

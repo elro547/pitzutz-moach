@@ -13,6 +13,7 @@ var frozen := true
 var torch_on := true
 var sens := 0.0021
 var held: RigidBody3D
+var carrying := false
 var stride := 0.0
 var eye := 1.62
 var target: Area3D
@@ -178,7 +179,7 @@ func _physics_process(dt: float) -> void:
 		var want := cam.global_position - cam.global_basis.z * 0.95 - cam.global_basis.y * 0.12
 		held.linear_velocity = (want - held.global_position) * 13
 		if held.global_position.distance_to(want) > 1.6: drop(0.0)
-	hands.holding = held != null
+	hands.holding = held != null or carrying
 
 func _process(dt: float) -> void:
 	sway = sway.lerp(Vector2.ZERO, 1 - exp(-dt * 9))

@@ -17,7 +17,7 @@ func _process(dt: float) -> void:
 	if g == null or g.paused: return
 	if active() and g.dark > 0.9: near += dt / SECONDS[g.level]
 	else: near = maxf(0, near - dt * 0.4)
-	g.lens.set_shader_parameter("fear", smoothstep(0.35, 1.0, near))
+	g.lens.set_shader_parameter("fear", maxf(smoothstep(0.35, 1.0, near), g.market.alarm))
 	if near > 0.3 and g.dark > 0.5:
 		step_t -= dt
 		if step_t < 0:
