@@ -33,7 +33,31 @@ static func make(path: String) -> Actor:
 	for i in a.sk.get_bone_count(): a.map[a.sk.get_bone_name(i).replace(" ", "_")] = i
 	for b in bones: a.slots.append(a.map.get(b, -1))
 	a.t = randf() * 2.0
+	# a body that moves would make every lamp around it redraw all its shadows, every frame.
+	# so people throw a soft round shadow of their own instead
+	for m in n.find_children("*", "MeshInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	a._soft_shadow()
 	return a
+
+static var blob_tex: GradientTexture2D
+func _soft_shadow() -> void:
+	if blob_tex == null:
+		blob_tex = GradientTexture2D.new()
+		blob_tex.fill = GradientTexture2D.FILL_RADIAL
+		blob_tex.fill_from = Vector2(0.5, 0.5)
+		blob_tex.fill_to = Vector2(0.5, 0.0)
+		var gr := Gradient.new()
+		gr.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		gr.colors = PackedColorArray([Color(0, 0, 0, 0.85), Color(0, 0, 0, 0.55), Color(0, 0, 0, 0)])
+		blob_tex.gradient = gr
+	var d := Decal.new()
+	d.texture_albedo = blob_tex
+	d.size = Vector3(1.0, 0.5, 1.0)
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 20
+	d.cull_mask = 1
+	add_child(d)
+	for m in find_children("*", "MeshInstance3D", true, false): m.layers = 4      # the shadow is for the ground, not for shoes
 
 func play(c: String, and_then := "idle_m") -> void:
 	old = _sample(clip, t)

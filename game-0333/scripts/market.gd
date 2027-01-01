@@ -20,6 +20,7 @@ var seeds := 6
 var fell := 0
 var daily := false
 var alarm := 0.0
+var nearest := 0
 var bulbs: Array[Vector3] = []
 var net_t := 0.0
 var warned := false
@@ -455,6 +456,12 @@ func _process(dt: float) -> void:
 	_follow(dt)
 	# how close they are to seeing me
 	var worst := 0.0
+	var best_d := 1e9
+	for gd in guards:
+		var dd: float = gd.global_position.distance_to(g.pl.global_position)
+		if dd < best_d:
+			best_d = dd
+			nearest = gd.id
 	for gd in guards: if gd.global_position.distance_to(g.pl.global_position) < 16: worst = maxf(worst, 1.0 if gd.mode == "chase" else gd.sus)
 	alarm = lerpf(alarm, worst * 0.75, 1.0 - exp(-dt * 5.0))
 	# a torch in the eyes

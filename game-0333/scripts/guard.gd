@@ -184,5 +184,5 @@ func _calm() -> void:
 func _lamp() -> void:
 	var d: float = g.pl.global_position.distance_to(global_position)
 	lamp.visible = d < 40 and mode != "blind"
-	lamp.shadow_enabled = d < 15 and g.quality > 0
+	lamp.shadow_enabled = d < 13 and g.quality > 0 and market.nearest == id
 	lamp.light_color = Color(1, 0.35, 0.25) if mode == "chase" else (Color(1, 0.82, 0.5) if sus > 0.35 else Color(0.85, 0.93, 1))
