@@ -435,6 +435,7 @@ func _street_life() -> void:
 		var m: StandardMaterial3D = d.material_override.duplicate()
 		m.albedo_color = cloth[i]
 		d.material_override = m
+		d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		laundry.append(n)
 	# solar boilers on the lower roofs
 	for p in [[-9.0, 9.2, -2.5], [-15.0, 9.2, -3.0], [0.5, 9.2, 15.5], [5.2, 9.2, 16.0], [31.0, 9.2, -2.5]]: _boiler(Vector3(p[0], p[1], p[2]), 0.0 if p[2] < 0 else PI)

@@ -31,10 +31,11 @@ texture={
 
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/positional_shadow/atlas_size=4096
-lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2
 anti_aliasing/quality/use_taa=true
-environment/volumetric_fog/volume_size=96
-environment/volumetric_fog/volume_depth=96
+environment/volumetric_fog/volume_size=64
+environment/volumetric_fog/volume_depth=64
 global_illumination/sdfgi/probe_ray_count=2
-global_illumination/sdfgi/frames_to_converge=1
+global_illumination/sdfgi/frames_to_converge=3
+global_illumination/gi/use_half_resolution=true
 textures/default_filters/anisotropic_filtering_level=4

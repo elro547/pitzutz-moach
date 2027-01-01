@@ -84,6 +84,9 @@ var gran := 0
 var choice := ""
 var choosing := false
 var looked := {}
+var goal: RichTextLabel
+const MARK_ROOM := {"mark1": "living", "mark2": "kitchen", "calendar": "kitchen", "mark3": "hall", "hands": "hall", "heights": "hall", "photo": "hall", "mark4": "store"}
+const ROOM_NAME := {"living": "בסלון", "kitchen": "במטבח", "hall": "במסדרון", "bedroom": "בחדר", "store": "במחסן"}
 
 func _ready() -> void:
 	_buses()
@@ -273,6 +276,19 @@ func _ui() -> void:
 	sub.size = Vector2(1560, 150)
 	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(sub)
+	goal = RichTextLabel.new()
+	goal.bbcode_enabled = true
+	goal.fit_content = true
+	goal.scroll_active = false
+	goal.text_direction = Control.TEXT_DIRECTION_RTL
+	goal.add_theme_font_size_override("normal_font_size", 34)
+	goal.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	goal.add_theme_constant_override("outline_size", 9)
+	goal.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	goal.position = Vector2(-620, 40)
+	goal.size = Vector2(580, 200)
+	goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(goal)
 	_pad(root)
 	black = ColorRect.new()
 	black.color = Color.BLACK
@@ -342,7 +358,7 @@ func _quality(q: int) -> void:
 	var e: Environment = w.get_node("Env").environment
 	e.sdfgi_enabled = q > 0
 	e.ambient_light_energy = 0.35 if q > 0 else 1.6
-	e.ssil_enabled = q > 1
+	e.ssil_enabled = false
 	e.ssr_enabled = q > 0
 	e.volumetric_fog_enabled = q > 0
 	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
@@ -727,6 +743,37 @@ func _figure(at: Vector3, close: bool) -> void:
 		for mi in ghost.find_children("*", "MeshInstance3D", true, false):
 			for i in mi.mesh.get_surface_count(): mi.set_surface_override_material(i, m)
 
+## The line in the corner: what to do now, what was found, and what still shines.
+func _goal() -> void:
+	var t := ""
+	match state:
+		"ringing": t = "לענות לטלפון במסדרון"
+		"call": t = ""
+		"search":
+			if gran == 1: t = "הטלפון שוב מצלצל"
+			else:
+				var c := ""
+				var n := 0
+				for i in [3, 2, 1, 0]:   # a right-to-left line: written backwards, it reads like the lock
+					var ok: bool = seen.has("mark%d" % (i + 1))
+					c += ("[color=#7fffd0]%s[/color]" % CODE[i] if ok else "_") + "  "
+					n += int(ok)
+				if n == 4: t = "להקיש את הקוד בדלת הנעולה במסדרון"
+				else: t = "למצוא ארבע ספרות שנראות רק בחושך"
+				t += "\n[font_size=52]%s[/font_size]" % c
+				var here := _room_at(pl.global_position)
+				if n < 4 and here != "stairs":
+					var why := []
+					if pl.torch_on: why.append("הפנס דולק (F)")
+					if w.room_on.get(here, false): why.append("האור %s דולק" % ROOM_NAME[here])
+					t += "\n[font_size=28][color=%s]%s[/color][/font_size]" % (["#e0b070", " · ".join(why)] if not why.is_empty() else ["#7fffd0", "חשוך כאן. להסתכל על הקירות"])
+		"bedroom": t = "להיכנס לחדר ולהפעיל את הטייפ"
+		"leave": t = "לצאת מהבניין"
+		"street": t = "לענות לטלפון הציבורי ברחוב"
+	var full := "[left]%s[/left]" % t if t != "" else ""
+	if goal.text != full: goal.text = full
+	goal.visible = t != "" and not pad.visible and not menu.visible
+
 func _room_at(p: Vector3) -> String:
 	if p.y < 5.5: return "stairs"
 	if p.x > 3: return "stairs"
@@ -745,23 +792,25 @@ func _process(dt: float) -> void:
 	var t := pl.target
 	dot.modulate.a = 0.0 if pl.frozen else (1.0 if t else 0.35)
 	prompt.text = PROMPT.get(t.get_meta("kind"), "") if t and not (t.get_meta("kind") == "phone" and state != "ringing" and gran != 1) and not (t.get_meta("kind") == "tape" and state != "bedroom") and not (t.get_meta("kind") == "payphone" and state != "street") else ""
-	# darkness: lamps near the player and the torch
+	# darkness is local: what matters is the lamp of that room, and where the torch points
 	var here := _room_at(pl.global_position)
-	var lit := pl.torch_on
-	for r in ["living", "kitchen", "hall", "bedroom"]:
-		if w.room_on[r]:
-			var near: bool = r == here or (here in ["living", "kitchen", "hall"] and r in ["living", "kitchen", "hall"])
-			lit = lit or near
-	if here == "stairs": lit = true
-	dark = move_toward(dark, 0.0 if lit else 1.0, dt * (4.0 if lit else 0.42))
+	var lit: bool = pl.torch_on or w.room_on.get(here, false) or here == "stairs"
+	dark = move_toward(dark, 0.0 if lit else 1.0, dt * (4.0 if lit else 0.7))
 	for m in w.marks:
-		m.material_override.set_shader_parameter("dark", smoothstep(0.25, 1.0, dark))
-		if dark > 0.85 and not seen.has(m.get_meta("id")) and m.global_position.distance_to(pl.global_position) < 4.5:
-			var d := (m.global_position - pl.cam.global_position).normalized()
-			if d.dot(-pl.cam.global_basis.z) > 0.85:
-				seen[m.get_meta("id")] = true
-				if seen.size() == 1: show_hint("הסימנים מתחת לספרה: באיזה מקום היא", 6)
-	for m in w.detail.dark_mats: m.set_shader_parameter("dark", smoothstep(0.25, 1.0, dark))
+		var id: String = m.get_meta("id")
+		var room: String = MARK_ROOM[id]
+		var to: Vector3 = m.global_position - pl.cam.global_position
+		var facing := to.normalized().dot(-pl.cam.global_basis.z)
+		var on: bool = w.room_on.get(room, false) or (pl.torch_on and (facing > 0.75 or to.length() < 1.5))
+		var d: float = move_toward(m.get_meta("dark", 0.0), 0.0 if on else 1.0, dt * (4.0 if on else 0.7))
+		m.set_meta("dark", d)
+		m.material_override.set_shader_parameter("dark", smoothstep(0.1, 0.9, d))
+		if d > 0.7 and not seen.has(id) and to.length() < 5.5 and facing > 0.8 and _room_at(pl.global_position) in [room, "living", "kitchen", "hall"]:
+			seen[id] = true
+			if id.begins_with("mark"): snd("dial", m.global_position, 0, 0.7)
+			if seen.size() == 1: show_hint("הסימנים מתחת לספרה: באיזה מקום היא בקוד", 6)
+	_goal()
+	for m in w.detail.dark_mats: m.set_shader_parameter("dark", 0.0 if w.room_on["living"] or pl.torch_on else dark)
 	if eran: eran.look_at_pos = pl.cam.global_position
 	# once enough has come back, somebody calls
 	if gran == 0 and seen.size() >= 2 and state == "search" and not busy:
@@ -771,11 +820,11 @@ func _process(dt: float) -> void:
 				gran = 1
 				ringer.play())
 	if ghost and state != "ending":
-		if lit:
+		if lit or ghost.global_position.distance_to(pl.global_position) < 1.1:
 			ghost.queue_free()
 			ghost = null
 			snd("sting", pl.global_position, -12, 1.2)
-	elif seen.size() >= 3 and not ghost_done and gran != 1 and dark > 0.95 and state == "search" and here in ["living", "hall"]:
+	elif seen.size() >= 3 and not ghost_done and gran == 2 and dark > 0.95 and state == "search" and here in ["living", "hall"]:
 		ghost_done = true
 		_figure(Vector3(-0.75, World.F, -3.75) if here == "hall" else Vector3(-1.9, World.F, -5.75), false)
 	# the rain opens up outside

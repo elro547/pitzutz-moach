@@ -863,7 +863,9 @@ func wall_clock_at(p: Vector3, yaw: float) -> void:
 	var c := model("wall_clock", p, yaw, 1, false)
 	for h in [["wall_clock_hours_hand", "h"], ["wall_clock_minute_hand", "m"], ["wall_clock_second_hand", "s"]]:
 		var n := c.find_child(h[0], true, false)
-		if n: clock_hands[h[1]] = n
+		if n:
+			clock_hands[h[1]] = n
+			if n is GeometryInstance3D: n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## A black rotary telephone, turned from simple curves.
 func _phone(p: Vector3, yaw: float) -> Node3D:
@@ -926,7 +928,7 @@ func _marks() -> void:
 	# picture, position, yaw, size
 	for d in [
 		["mark1", Vector3(-3.0, F + 1.45, -4.93), 0.0, Vector2(1.1, 1.1)],
-		["mark2", Vector3(1.6, F + 1.65, -4.93), 0.0, Vector2(0.9, 0.9)],
+		["mark2", Vector3(0.5, F + 1.72, -4.93), 0.0, Vector2(0.86, 0.86)],
 		["mark3", Vector3(-1.35, F + 1.35, -6.33), 0.0, Vector2(1.5, 1.5)],
 		["mark4", Vector3(-1.43, F + 1.4, -7.6), 90.0, Vector2(1.0, 1.0)],
 		["hands", Vector3(-3.45, F + 1.15, -6.335), 0.0, Vector2(0.8, 1.2)],
@@ -1033,4 +1035,5 @@ func _rain() -> void:
 	q.material = m
 	g.draw_pass_1 = q
 	g.position = Vector3(0, 13, 7)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(g)

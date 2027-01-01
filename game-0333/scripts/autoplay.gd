@@ -115,7 +115,7 @@ func _ready() -> void:
 	await get_tree().create_timer(3.5).timeout
 	print("   rooms ", g.w.room_on, " torch ", g.pl.torch_on, " here ", g._room_at(g.pl.global_position), " dark ", g.dark)
 	say(g.dark > 0.95, "it is dark")
-	await look(Vector3(1.6, F + 1.65, -4.93))
+	await look(Vector3(0.5, F + 1.72, -4.93))
 	await get_tree().create_timer(0.3).timeout
 	say(g.seen.has("mark2"), "a trace shows in the kitchen")
 	await go(Vector3(0.5, F, -3.0)); await go(Vector3(-0.45, F, -3.6)); await go(Vector3(-1.9, F, -4.0)); await look(Vector3(-3.0, F + 1.45, -4.93))
