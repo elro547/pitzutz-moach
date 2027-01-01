@@ -18,6 +18,7 @@ func setup(world: World) -> void:
 	_fourth_plate()
 	_fridge()
 	_books()
+	_notebook()
 	_breakables()
 	_moving_parts()
 	_shops()
@@ -174,6 +175,7 @@ func body(pos: Vector3, size: Vector3, mass: float, nm: String, breaks := true) 
 	c.shape = s
 	rb.add_child(c)
 	w.add_child(rb)
+	w.props.append(rb)
 	return rb
 
 func _breakables() -> void:
@@ -325,6 +327,17 @@ func _fridge() -> void:
 		j.position = Vector3(x + 0.2 + (i % 2) * 0.18, F + 0.76, z - 0.2 + i * 0.12)
 		w.add_child(j)
 		w._lathe(j, [[0, 0.0], [0, 0.036], [0.11, 0.036], [0.13, 0.028], [0.15, 0.03], [0.15, 0.0]], _ceramic([Color(0.5, 0.08, 0.06), Color(0.75, 0.55, 0.12), Color(0.2, 0.3, 0.12), Color(0.8, 0.78, 0.7)][i]), Vector3.ONE)
+
+func _notebook() -> void:
+	# Eran's notebook, on the bedside table
+	var n := Node3D.new()
+	n.position = Vector3(-4.22, F + 0.625, -9.42)
+	n.rotation_degrees.y = 20
+	w.add_child(n)
+	w.box(Vector3(-0.08, 0, -0.11), Vector3(0.08, 0.022, 0.11), w.flat_mat(Color(0.3, 0.05, 0.05), 0.6), false, n)
+	w.box(Vector3(-0.075, 0.004, -0.105), Vector3(0.083, 0.018, 0.105), w.flat_mat(Color(0.8, 0.77, 0.68), 0.9), false, n)
+	w.notebook = n
+	w.interact(n, Vector3(0.34, 0.24, 0.36), "notebook")
 
 func _books() -> void:
 	var r := RandomNumberGenerator.new()

@@ -148,6 +148,18 @@ func _ready() -> void:
 	say(await until("bedroom", 3), "2711 opens it")
 	await get_tree().create_timer(2.0).timeout
 	say(await go(Vector3(-3.45, F, -7.2)) and await go(Vector3(-2.7, F, -8.5)), "walk into the room")
+	say(await use(g.w.tape.global_position + Vector3(0, 0.05, 0), "tape") and g.state == "bedroom" and not g.busy, "the tape has no batteries yet")
+	say(await go(Vector3(-3.75, F, -8.7)), "to the notebook")
+	say(await use(g.w.notebook.global_position + Vector3(0, 0.03, 0), "notebook") and g.words.visible, "open the notebook")
+	g.words.pick.assign([g.words.groups[0][1][0], g.words.groups[0][1][1], g.words.groups[0][1][2], g.words.groups[1][1][0]])
+	g.words.check()
+	say(g.words.tries == 3 and "שלוש" in g.words.info.text, "three of four is told")
+	for q in g.words.groups:
+		g.words.pick.assign(q[1])
+		g.words.check()
+	await get_tree().create_timer(1.6).timeout
+	say(g.words_done and not g.words.visible and not g.pl.frozen, "all words joined, batteries found")
+	await go(Vector3(-2.7, F, -8.5))
 	say(await use(g.w.tape.global_position + Vector3(0, 0.05, 0), "tape"), "aim at the tape player")
 	say(await until("leave", 90), "the tape ends and the door opens")
 	await get_tree().create_timer(1.6).timeout

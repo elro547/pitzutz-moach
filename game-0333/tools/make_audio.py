@@ -79,3 +79,5 @@ for i in range(2):
     for _ in range(38):
         at = int(SR * min(1.0, R.exponential(.16))); f = R.uniform(2200, 8200); n = modes(.25, [f, f * 1.47, f * 2.13], [.05, .03, .015], [1, .6, .3]) * R.uniform(.05, .5); m = min(len(n), len(x) - at); x[at:at + m] += n[:m]
     save(f'shatter{i}', verb(x, .6, .2), .75)
+save('heart', np.concatenate([hit(.16, 25, 90, .05) + modes(.16, [48], [.06], [1]), np.zeros(int(SR * .1)), (hit(.2, 25, 80, .05) + modes(.2, [42], [.07], [1])) * .7]), .9)
+save('good', verb(modes(1.6, [523.3, 784, 1046.5], [.7, .6, .4], [1, .6, .3]) * (1 - np.exp(-T(1.6) / .01)), 1.6, .5), .5)

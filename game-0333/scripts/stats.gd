@@ -5,6 +5,7 @@ func _ready() -> void:
 	add_child(g)
 	g.menu.visible = false
 	g.black.color.a = 0
+	g.pl.cam.current = true
 	for i in 3: await get_tree().process_frame
 	var all: Array = g.w.find_children("*", "VisualInstance3D", true, false)
 	var c := {}

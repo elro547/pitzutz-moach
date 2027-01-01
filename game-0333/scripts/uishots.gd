@@ -1,52 +1,54 @@
 extends Node
-## Developer tool: pictures of the menu, subtitles and lock as the player sees them.
-func snap(n: String, k := 14) -> void:
+## Developer tool: pictures of the screens a player sees.
+var g
+func snap(n: String, k := 5) -> void:
 	for i in k: await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png("%s/u_%s.png" % [OS.get_cmdline_user_args()[0], n])
 func _ready() -> void:
-	var g = load("res://scripts/game.gd").new()
+	g = load("res://scripts/game.gd").new()
 	add_child(g)
-	await snap("menu", 6)
-	g.menu.visible = false
+	g.stay = true
+	await snap("menu")
+	g.net.my_name = "אלרואי"
+	g.net.online = true
+	g.net.players = {1: {"name": "אלרואי", "look": 0}, 2: {"name": "נועה", "look": 1}, 3: {"name": "דניאל", "look": 2}}
+	g.net.code = Net.encode("85.64.12.200", 33033)
+	g.net.home_code = Net.encode("192.168.1.7", 33033)
+	g.net.status = "החדר פתוח. לשלוח לחברים את הקוד"
+	g._page("net")
+	await snap("net", 3)
+	g.net.online = false
+	g._enter()
 	g.black.color.a = 0
-	g.pl.frozen = false
-	g.state = "call"
-	g.busy = true
-	g.pl.global_position = Vector3(-3.9, 6.02, -5.72)
-	g.pl.rotation.y = PI / 2
-	g.pl.pitch = -0.45
-	g.say("call2")
-	await snap("sub")
-	g.sub.text = ""
 	g.state = "search"
-	g.pl.global_position = Vector3(-1.3, 6.02, -2.0)
-	g.pl.rotation.y = 0.5
-	g.pl.pitch = -0.02
-	for r in ["living", "kitchen", "hall"]: g.w.set_room(r, false)
-	g.dark = 1.0
-	await snap("dark")
-	g.pl.set_torch(true)
-	await snap("torch")
-	g.pl.global_position = Vector3(-3.45, 6.02, -5.5)
-	g.pl.rotation.y = 0
-	g._open_pad()
-	g.typed = "27"
-	g._pad_show()
-	await snap("pad")
-	g._close_pad()
-	g.pl.global_position = Vector3(8.0, 0.02, 1.2)
-	g.pl.rotation.y = 1.45
-	g.pl.global_position = Vector3(-7.4, 0.02, 1.5)
-	g.pl.rotation.y = -1.3
-	g.pl.pitch = -0.04
+	g.gran = 2
+	g.pl.frozen = false
+	g.pl.global_position = Vector3(-4.3, 6.02, -3.6)
+	g.pl.rotation.y = -1.0
+	for d in [["m08", "דניאל", Vector3(-2.9, 6, -4.1), 1.9], ["f04", "נועה", Vector3(-2.3, 6, -1.35), 0.9]]:
+		var a := Avatar.new()
+		g.add_child(a)
+		a.setup(d[0], d[1])
+		a.target(d[2], d[3], 0, 1, "")
+		a.global_position = d[2]
+		a.rotation.y = d[3]
+	await snap("friends", 5)
+	g.danger.near = 0.9
 	g.pl.set_torch(false)
-	g.eran = Actor.make("res://assets/chars/m16.glb")
-	g.add_child(g.eran)
-	g.eran.global_position = Vector3(-5.2, 0, 1.0)
-	g.eran.rotation.y = -PI / 2 + 0.2
-	g.eran.play("shrug")
-	g.say("eran2")
-	g.show_hint("1  כן          2  לא", 99)
-	g.hint.modulate.a = 0.9
-	await snap("eran", 16)
+	g.seen.clear()
+	g.pl.global_position = Vector3(1.4, 6.02, -2.6)
+	g.pl.rotation.y = 0.5
+	g.w.set_room("kitchen", false)
+	g.dark = 1.0
+	for m in g.w.marks: m.set_meta("dark", 1.0)
+	await snap("danger", 6)
+	g.danger.near = 0
+	g.state = "bedroom"
+	g.words.open()
+	g.words.pick.assign(g.words.groups[1][1])
+	g.words.check()
+	g.words.pick.clear()
+	g.words._tap(g.words.tiles[1])
+	g.words._tap(g.words.tiles[6])
+	await snap("words", 4)
 	get_tree().quit()

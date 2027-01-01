@@ -15,11 +15,15 @@ var entry_door: Node3D
 var phone: Node3D
 var payphone: Node3D
 var tape: Node3D
+var notebook: Node3D
 var moti_door: Node3D
 var marks: Array[MeshInstance3D] = []
 var flicker: Array[Light3D] = []
 var street_lamps := []
 var detail: Detail
+var uses := {}          # every usable thing by number, the same on every computer
+var props: Array = []
+var things := []        # what the replay mode can erase: {node, name}
 var occluders := []     # solid boxes that hide what is behind them
 var raw := false         # true: leave everything as built, for the light baker
 
@@ -135,6 +139,7 @@ func _load(n: String) -> Node3D:
 			if k is Node3D: k.position -= Vector3(c.x, 0, c.z)
 	return node
 
+const THING := {"Sofa_01": "הספה", "ArmChair_01": "הכורסה", "modern_coffee_table_01": "השולחן הנמוך", "Television_01": "הטלוויזיה", "vintage_grandfather_clock_01": "השעון הגדול", "pachira_aquatica_01": "העציץ", "dining_chair_02": "כיסא", "hanging_picture_frame_01": "תמונת הים", "hanging_picture_frame_03": "המראה העגולה", "fancy_picture_frame_02": "התמונה המוזהבת", "electric_stove": "התנור", "vintage_microwave": "המיקרוגל", "ornate_mirror_01": "המראה במסדרון", "wall_clock": "שעון הקיר", "ceramic_vase_02": "האגרטל", "vintage_electric_kettle": "הקומקום", "brass_pan_01": "המחבת", "pot_enamel_01": "הסיר", "bananas": "הבננות", "plastic_monobloc_chair_01": "כיסא הפלסטיק", "vintage_suitcase": "המזוודה", "throw_pillows_01": "הכריות"}
 func model(n: String, pos: Vector3, yaw := 0.0, sc := 1.0, solid := true, parent: Node3D = self) -> Node3D:
 	var node := _load(n)
 	node.position = pos
@@ -144,6 +149,7 @@ func model(n: String, pos: Vector3, yaw := 0.0, sc := 1.0, solid := true, parent
 	for mi in node.find_children("*", "MeshInstance3D", true, false):
 		mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	if solid: _solid(node)
+	if THING.has(n) and pos.y > 5.9 and pos.x < 2.9 and pos.z < 0 and pos.z > -6.45: things.append({"node": node, "name": THING[n]})
 	return node
 
 func aabb_of(node: Node3D) -> AABB:
@@ -185,6 +191,8 @@ func prop(n: String, pos: Vector3, mass := 0.6, yaw := 0.0, sc := 1.0) -> RigidB
 	rb.continuous_cd = true
 	rb.set_meta("name", n)
 	add_child(rb)
+	props.append(rb)
+	if THING.has(n): things.append({"node": rb, "name": THING[n]})
 	var node := _load(n)
 	node.scale = Vector3.ONE * sc
 	rb.add_child(node)
@@ -256,6 +264,8 @@ func interact(n: Node3D, size: Vector3, kind: String, data = null, offset := Vec
 	a.set_meta("kind", kind)
 	a.set_meta("data", data)
 	a.set_meta("node", n)
+	a.set_meta("uid", uses.size())
+	uses[uses.size()] = a
 	var c := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = size
@@ -764,9 +774,9 @@ func _furnish() -> void:
 	interact(tape, Vector3(0.4, 0.3, 0.4), "tape")
 	model("desk_lamp_arm_01", Vector3(-2.42, F + 0.945, -9.55), 30, 0.55, false)
 	model("wooden_bookshelf_worn", Vector3(-1.9, F, -7.6), -90)
-	prop("alarm_clock_01", Vector3(-4.3, F + 0.66, -9.5), 0.25, 0)
+	prop("alarm_clock_01", Vector3(-4.42, F + 0.66, -9.68), 0.25, 0)
 	prop("book_encyclopedia_set_01", Vector3(-1.95, F + 0.95, -9.5), 2.0) if false else null
-	model("standing_picture_frame_02", Vector3(-4.4, F + 0.66, -9.7), 0, 1, false)
+	model("standing_picture_frame_02", Vector3(-4.18, F + 0.625, -9.7), 0, 1, false)
 	_curtain_side()
 
 func _soft(a: Vector3, b: Vector3, m: Material) -> void:
