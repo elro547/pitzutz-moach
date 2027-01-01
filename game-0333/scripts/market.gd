@@ -273,6 +273,7 @@ func take(i: int, id: int) -> void:
 	if me and mine >= 0: g.event("put", [mine])
 	jars[i].taken = true
 	g.snd("pickup", jars[i].holder.global_position, 0, 1.3)
+	if me: Profile.track(g, "jar")
 	var n: Node3D = jars[i].node
 	if me:
 		mine = i
@@ -370,6 +371,7 @@ func toss() -> void:
 		g.show_hint("נגמרו הגרעינים. אכלתם אותם.", 3)
 		return
 	seeds -= 1
+	Profile.track(g, "seeds")
 	g.pl.hands.reach = 1.0
 	var c: Camera3D = g.pl.cam
 	var a := c.global_position
@@ -424,6 +426,8 @@ func _finish() -> void:
 	g.snd("sting", g.pl.global_position, 0)
 	g.pl.frozen = true
 	g.achieve("market")
+	Profile.track(g, "chapter")
+	Profile.add_xp(g, 80)
 	if fell == 0: g.achieve("quiet")
 	var secs := int(spent)
 	var line := "%d:%02d דקות, %s" % [secs / 60, secs % 60, "אף שומר לא תפס אתכם" if fell == 0 else "נתפסתם %d פעמים" % fell]
@@ -474,6 +478,7 @@ func _process(dt: float) -> void:
 					gd.glare = 0
 					if g.level == 2: g.battery -= 0.25
 					g.event("stun", [gd.id])
+					Profile.track(g, "stun")
 			else: gd.glare = maxf(0, gd.glare - dt)
 	if g.net.online and g.master():
 		net_t -= dt

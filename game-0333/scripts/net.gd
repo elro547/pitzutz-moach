@@ -4,7 +4,6 @@ extends Node
 ## Positions go out 20 times a second, things you do go out once and reliably, voice as small packets.
 const PORT := 33033
 const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-const LOOKS := ["m08", "n4", "f04", "n2"]
 var g
 var online := false
 var players := {}          # id -> {name, look}
@@ -48,7 +47,7 @@ static func decode(c: String) -> Array:
 	return ["%d.%d.%d.%d" % [(v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255], port]
 
 func _ready() -> void:
-	multiplayer.peer_connected.connect(func(id): if online: hello.rpc_id(id, my_name))
+	multiplayer.peer_connected.connect(func(id): if online: hello.rpc_id(id, my_name, Profile.look(g)))
 	multiplayer.peer_disconnected.connect(_left)
 	multiplayer.connected_to_server.connect(func():
 		status = "מחוברים! ממתינים שהמארח יתחיל"
@@ -71,7 +70,7 @@ func host(port := PORT, use_router := true) -> bool:
 		return false
 	multiplayer.multiplayer_peer = p
 	online = true
-	players = {1: {"name": my_name, "look": 0}}
+	players = {1: {"name": my_name, "look": Profile.look(g)}}
 	for a in IP.get_local_addresses():
 		if a.begins_with("192.168.") or a.begins_with("10.") or (a.begins_with("172.") and int(a.get_slice(".", 1)) in range(16, 32)):
 			home_code = encode(a, port)
@@ -133,13 +132,13 @@ func leave() -> void:
 func me() -> int: return multiplayer.get_unique_id() if online else 1
 
 @rpc("any_peer", "reliable")
-func hello(nm: String) -> void:
+func hello(nm: String, look: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if multiplayer.is_server():
 		if g.state != "menu":
 			multiplayer.multiplayer_peer.disconnect_peer(id)
 			return
-		players[id] = {"name": nm.left(14), "look": players.size()}
+		players[id] = {"name": nm.left(14), "look": clampi(look, 0, Profile.LOOKS.size() - 1)}
 		roster.rpc(players)
 		roster(players)
 
@@ -150,7 +149,7 @@ func roster(p: Dictionary) -> void:
 		if id != me() and not bodies.has(id):
 			var b := Avatar.new()
 			g.add_child(b)
-			b.setup(LOOKS[int(players[id].look) % LOOKS.size()], players[id].name)
+			b.setup(Profile.LOOKS[int(players[id].look) % Profile.LOOKS.size()][0], players[id].name)
 			bodies[id] = b
 	for id in bodies.keys():
 		if not players.has(id):

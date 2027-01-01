@@ -10,6 +10,38 @@ func _ready() -> void:
 	g = get_parent()
 	await w8(0.5)
 	g.stay = true
+	# the menu without a mouse
+	var key := func(act: String):
+		for p in [true, false]:
+			var e := InputEventAction.new()
+			e.action = act
+			e.pressed = p
+			Input.parse_input_event(e)
+		await w8(0.25)
+	var first := get_viewport().gui_get_focus_owner()
+	say(first is Button, "something is chosen when the menu opens")
+	await key.call("ui_down")
+	say(get_viewport().gui_get_focus_owner() != first, "arrows move between the cards")
+	g._page("opt")
+	await w8(0.2)
+	await key.call("ui_cancel")
+	say(g.page == "main", "cancel goes back")
+	g._page("look")
+	await w8(0.2)
+	var tal: Button
+	for b in g.menu.body.find_children("*", "Button", true, false): if b.text == "טל": tal = b
+	var old: Hands = g.pl.hands
+	tal.grab_focus()
+	await key.call("ui_accept")
+	say(g.pl.look == "n4" and g.pl.hands != old and g.pl.hands.sk != null, "another character, other hands")
+	say(g.menu.actor != null, "and they stand in the street")
+	g.save_value("profile", "look", 0)
+	g._page("main")
+	var xp := Profile.xp(g)
+	var t: Dictionary = Profile.today(g)[0]
+	g.save_value("tasks", "%d_%s" % [Market.today(), t.id], 0)
+	Profile.track(g, t.id, t.need)
+	say(Profile.today(g)[0].have == t.need and Profile.xp(g) == xp + t.reward, "a daily task pays")
 	g.level = 1
 	g.event("begin", ["rounds", 1])
 	await w8(1.0)

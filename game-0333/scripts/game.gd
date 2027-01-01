@@ -86,7 +86,6 @@ var pad: Control
 var pad_labels: Array[Label] = []
 var typed := ""
 var menu: Control
-var title: Label
 var state := "menu"
 var dark := 0.0
 var seen := {}
@@ -144,6 +143,7 @@ func _ready() -> void:
 	w = World.new()
 	add_child(w)
 	pl = Player.new()
+	pl.look = Profile.LOOKS[Profile.look(self)][0]
 	add_child(pl)
 	if Lit.ready():
 		for m in pl.find_children("*", "MeshInstance3D", true, false): Optimize.convert_node(m)
@@ -189,7 +189,7 @@ func _ready() -> void:
 	add_child(menu_cam)
 	menu_cam.look_at_from_position(Vector3(10.5, 1.55, 9.2), Vector3(-6.0, 4.2, 4.0))
 	menu_cam.current = true
-	black.color.a = 0.42
+	black.color.a = 0.0
 	danger = Danger.new()
 	danger.g = self
 	add_child(danger)
@@ -318,6 +318,7 @@ func _ui() -> void:
 	ui = CanvasLayer.new()
 	add_child(ui)
 	var th := Theme.new()
+	# the keyboard and the controller walk the menu with the built-in ui actions
 	var f := FontVariation.new()
 	f.base_font = load("res://assets/fonts/rubik-hebrew-500-normal.woff2" if ResourceLoader.exists("res://assets/fonts/rubik-hebrew-500-normal.woff2") else "res://assets/fonts/rubik-hebrew-400-normal.woff2")
 	f.base_font.fallbacks = [load("res://assets/fonts/rubik-latin-400-normal.woff2")]
@@ -414,155 +415,30 @@ func _label(root: Control, size: int, preset: int, pos: Vector2, sz: Vector2) ->
 	return l
 
 func _menu(root: Control) -> void:
-	menu = Control.new()
-	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(menu)
-	title = _label(menu, 150, Control.PRESET_CENTER_TOP, Vector2(-500, 60), Vector2(1000, 200))
-	title.text = "03:33"
-	title.text_direction = Control.TEXT_DIRECTION_LTR
-	title.add_theme_color_override("font_color", Color(0.86, 0.2, 0.14))
-	var v := VBoxContainer.new()
-	v.name = "list"
-	v.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	v.position = Vector2(-480, 270)
-	v.custom_minimum_size = Vector2(960, 0)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_theme_constant_override("separation", 6)
-	menu.add_child(v)
+	var m := Menu.new()
+	menu = m
+	root.add_child(m)
+	m.setup(self)
 	net.changed.connect(func(): if page == "net" and menu.visible: _page("net"))
 	_quality(quality)
 	_page("main")
 
-func _item(t: String, f: Callable, size := 42, c := Color(0.92, 0.9, 0.86)) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.flat = true
-	b.text_direction = Control.TEXT_DIRECTION_RTL
-	b.add_theme_font_size_override("font_size", size)
-	b.add_theme_color_override("font_color", c)
-	b.add_theme_color_override("font_hover_color", Color(1, 0.72, 0.36))
-	b.pressed.connect(f)
-	menu.get_node("list").add_child(b)
-	return b
+func _page(p: String) -> void: (menu as Menu).show_page(p)
 
-func _text(t: String, size := 28, c := Color(0.72, 0.7, 0.66)) -> Label:
-	var l := Label.new()
-	l.text = t
-	l.text_direction = Control.TEXT_DIRECTION_RTL
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", c)
-	menu.get_node("list").add_child(l)
-	return l
-
-func _page(p: String) -> void:
-	page = p
-	btn.clear()
-	for c in menu.get_node("list").get_children():
-		menu.get_node("list").remove_child(c)
-		c.queue_free()
-	var playing: bool = not state in ["menu", "over", ""]
-	match p:
-		"main":
-			if playing: btn.go = _item("להמשיך לשחק", func(): _pause(false), 58)
-			else:
-				var at: String = load_value("story", "state", "")
-				if at != "": btn.more = _item("להמשיך מאיפה שעצרתם", func(): _resume(at), 54)
-				btn.go = _item("פרק 1: הדירה", func(): event("begin", ["story", level]), 50 if at == "" else 42)
-				btn.market = _item("פרק 2: שוק הזיכרונות", func(): event("begin", ["market", level, randi() % 90000 + 2]), 50 if at == "" else 42)
-				var best: int = load_value("defend", "best", 0)
-				btn.defend = _item("פרק 3: באים לקחת אותו" + ("   שיא: גל %d" % best if best > 0 else ""), func(): event("begin", ["defend", level]), 50 if at == "" else 42)
-				var day: int = load_value("daily", str(Market.today()), 0)
-				btn.daily = _item("הלילה של היום" + ("   שיא %d:%02d" % [day / 60, day % 60] if day > 0 else ""), func(): event("begin", ["market", 1, Market.today()]), 38)
-				btn.rounds = _item("מה נמחק? משחק זיכרון מהיר", func(): event("begin", ["rounds", level]), 38)
-				btn.net = _item("לשחק עם חברים", func(): _page("net"))
-				btn.level = _item("רמה: %s" % LEVELS[level], func():
-					level = (level + 1) % 3
-					_save_settings()
-					_page("main"))
-				_text(LEVEL_TEXT[level], 26)
-			btn.opt = _item("הגדרות", func(): _page("opt"))
-			if not playing: btn.feats = _item("הישגים  %d/%d" % [_feat_count(), FEATS.size()], func(): _page("feats"))
-			_item("לתפריט הראשי" if playing else "לצאת", func(): if playing: to_menu() else: get_tree().quit())
-		"opt":
-			btn.quality = _item("", func(): _quality((quality + 1) % 3))
-			btn.quality.text = "גרפיקה: " + ["קלה", "בינונית", "מלאה"][quality]
-			_item("קצב יעד: %d FPS" % target_fps, func():
-				target_fps = {30: 60, 60: 90, 90: 120, 120: 144, 144: 30}[target_fps]
-				_save_settings()
-				_page("opt"))
-			_item("להציג FPS: %s" % ("כן" if fps_on else "לא"), func():
-				fps_on = not fps_on
-				_save_settings()
-				_page("opt"))
-			_item("רגישות עכבר: %d" % roundi(pl.sens * 10000), func():
-				pl.sens = 0.0009 if pl.sens > 0.0040 else pl.sens + 0.0003
-				_save_settings()
-				_page("opt"))
-			_item("עוצמת קול: %d%%" % roundi(db_to_linear(AudioServer.get_bus_volume_db(0)) * 100), func():
-				var x := db_to_linear(AudioServer.get_bus_volume_db(0)) - 0.2
-				AudioServer.set_bus_volume_db(0, linear_to_db(1.0 if x < 0.1 else x))
-				_save_settings()
-				_page("opt"))
-			_text("המשחק מקטין לרגע את הרזולוציה כדי להישאר חלק, ומגדיל בחזרה כשאפשר", 24)
-			_text("WASD תנועה · עכבר מבט ושימוש · F פנס · Shift ריצה · Ctrl להתכופף · רווח קפיצה\n1 נפנוף · 2 להצביע · 3 אגודל · 4 שקט · V לדבר עם חברים · Q לזרוק גרעינים · קליק ימני פלאש · אפשר גם עם שלט · Esc הפסקה", 26)
-			btn.bench = _item("בדיקת ביצועים (20 שניות)", func():
-				var b := Bench.new()
-				b.g = self
-				add_child(b)
-				b.run(), 36, Color(0.6, 1, 0.8))
-			_item("חזרה", func(): _page("main"))
-		"feats":
-			for f in FEATS: _text(("✓  " if load_value("feats", f, false) else "○  ") + (FEATS[f] if load_value("feats", f, false) else "???"), 32, Color(0.6, 1, 0.8) if load_value("feats", f, false) else Color(0.5, 0.5, 0.5))
-			_text("שיא ב״מה נמחק?״: %d מתוך 5" % int(load_value("rounds", "best", 0)), 30)
-			_item("חזרה", func(): _page("main"))
-		"net": _net_page()
-
-func _net_page() -> void:
-	if not net.online:
-		_text("עד ארבעה חברים, עם שיחה קולית שנחלשת כשמתרחקים", 30)
-		var nm := LineEdit.new()
-		nm.placeholder_text = "השם שלכם"
-		nm.text = net.my_name
-		nm.max_length = 14
-		nm.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		nm.add_theme_font_size_override("font_size", 38)
-		nm.text_changed.connect(func(t): net.my_name = t)
-		menu.get_node("list").add_child(nm)
-		btn.host = _item("לפתוח חדר", func():
-			if net.my_name == "": net.my_name = "שחקן 1"
-			_save_settings()
-			net.host(), 50)
-		_text("או להצטרף עם קוד שקיבלתם:", 30)
-		var c := LineEdit.new()
-		c.placeholder_text = "ABCD-EFGH"
-		c.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c.add_theme_font_size_override("font_size", 46)
-		menu.get_node("list").add_child(c)
-		btn.code = c
-		btn.join = _item("להצטרף", func():
-			if net.my_name == "": net.my_name = "שחקן"
-			_save_settings()
-			net.join(c.text), 50)
-		if net.status != "": _text(net.status, 30, Color(1, 0.75, 0.45))
-	else:
-		_text(net.status, 30, Color(1, 0.75, 0.45))
-		if net.me() == 1:
-			if net.code != "":
-				_text("קוד לחברים: %s" % net.code, 60, Color(0.6, 1, 0.8))
-				_item("להעתיק את הקוד", func(): DisplayServer.clipboard_set(net.code), 32)
-			if net.home_code != "": _text("קוד למי שבאותו בית: %s" % net.home_code, 34)
-		for id in net.players: _text("●  " + net.players[id].name + ("  (אתם)" if id == net.me() else ""), 36, Color(0.9, 0.9, 0.9))
-		if net.me() == 1:
-			btn.start = _item("פרק 1: הדירה", func(): net.send("begin", ["story", level]), 42)
-			btn.start3 = _item("פרק 2: שוק הזיכרונות", func(): net.send("begin", ["market", level, randi() % 90000 + 2]), 42)
-			btn.start5 = _item("פרק 3: באים לקחת אותו", func(): net.send("begin", ["defend", level]), 42)
-			if net.players.size() > 1: btn.start4 = _item("הטלפון החם", func(): net.send("begin", ["hot", level]), 38)
-			btn.start2 = _item("להתחיל ״מה נמחק?״", func(): net.send("begin", ["rounds", level]), 38)
-	_item("חזרה", func():
-		net.leave()
-		net.status = ""
-		_page("main"))
+## A line that slides in at the bottom: achievements, tasks, ranks. One after the other.
+var notices: Array[String] = []
+var noticing := false
+func notice(t: String) -> void:
+	notices.append(t)
+	if noticing or toast == null: return
+	noticing = true
+	while not notices.is_empty():
+		toast.text = notices.pop_front()
+		toast.modulate.a = 1.0
+		var tw := create_tween()
+		tw.tween_property(toast, "modulate:a", 0.0, 0.8).set_delay(2.8)
+		await tw.finished
+	noticing = false
 
 func _feat_count() -> int:
 	var n := 0
@@ -572,9 +448,8 @@ func _feat_count() -> int:
 func achieve(id: String) -> void:
 	if load_value("feats", id, false): return
 	save_value("feats", id, true)
-	toast.text = "הישג: " + FEATS[id]
-	toast.modulate.a = 1
-	create_tween().tween_property(toast, "modulate:a", 0.0, 1.2).set_delay(4.0)
+	notice("הישג: " + FEATS[id])
+	Profile.add_xp(self, 100)
 
 var toast: Label
 var store := ConfigFile.new()
@@ -646,7 +521,7 @@ var fps_label: Label
 var fps_on := true
 func menu_back() -> void:
 	menu.visible = true
-	black.color.a = 0.42
+	black.color.a = 0.0
 	menu_cam.current = true
 	_page("main")
 
@@ -756,7 +631,7 @@ func _pause(on: bool) -> void:
 	paused = on
 	menu.visible = on
 	if on: _page("main")
-	black.color.a = 0.8 if on else 0.0
+	black.color.a = 0.55 if on else 0.0
 	pl.frozen = on
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 
@@ -942,7 +817,9 @@ func _on_event(what: String, args: Array) -> void:
 		"seen":
 			if not seen.has(args[0]):
 				seen[args[0]] = true
-				if String(args[0]).begins_with("mark"): snd("dial", pl.global_position + Vector3.UP, -2, 0.7)
+				if String(args[0]).begins_with("mark"):
+					snd("dial", pl.global_position + Vector3.UP, -2, 0.7)
+					Profile.track(self, "digit")
 				if args[0] == "heights": achieve("tall")
 				if seen.size() == 1: show_hint("הסימנים מתחת לספרה: באיזה מקום היא בקוד", 6)
 		"code": _unlock()
@@ -1212,6 +1089,8 @@ func _ending() -> void:
 	black.color.a = 1
 	await wait(3.0)
 	achieve("end")
+	Profile.track(self, "chapter")
+	Profile.add_xp(self, 80)
 	if level == 2: achieve("brave")
 	if net.online and net.players.size() == 4: achieve("four")
 	save_value("story", "state", "")
@@ -1236,9 +1115,11 @@ func _bump(_other: Node, p: RigidBody3D) -> void:
 		if pl.held == p: pl.held = null
 		w.detail.shatter.call_deferred(p)
 		achieve("plate")
+		Profile.track(self, "break")
 	if v > 2.0 and pl.global_position.y > 5: _angry()
 
 func _angry() -> void:
+	if moti_wait <= 0 and noise < 5 and state in ["search", "bedroom", "leave"] and not busy: Profile.track(self, "neighbour")
 	if moti_wait > 0 or busy or noise >= 5 or state in ["ringing", "call", "ending"]: return
 	noise += 1
 	moti_wait = 9.0

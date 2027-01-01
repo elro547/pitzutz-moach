@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal used(area: Area3D)
 signal flashed
 var boost := 1.0
+var look := "m07"
 signal step
 signal torch_toggled(on: bool)
 
@@ -69,7 +70,17 @@ func _ready() -> void:
 	cam.add_child(night)
 	hands = Hands.new()
 	cam.add_child(hands)
-	hands.setup("m07")
+	hands.setup(look)
+
+## New arms when the player picks another character.
+func wear(n: String) -> void:
+	look = n
+	var old := hands
+	hands = Hands.new()
+	cam.add_child(hands)
+	hands.setup(n)
+	hands.torch_on = torch_on
+	old.queue_free()
 
 ## The uneven rings of a real torch lens.
 func _cookie() -> ImageTexture:

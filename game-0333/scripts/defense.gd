@@ -168,6 +168,8 @@ func fade(id: int) -> void:
 	var s: Dictionary = shades[id]
 	shades.erase(id)
 	kills += 1
+	Profile.track(g, "kill")
+	Profile.add_xp(g, 30 if s.kind == "boss" else 2)
 	g.snd("thud%d" % (randi() % 4), s.node.global_position + Vector3.UP, 0, 0.6)
 	g.snd("good", s.node.global_position + Vector3.UP, -14, 1.9)
 	var n: Node3D = s.node
@@ -351,6 +353,8 @@ func rest(n: int) -> void:
 	g.snd("good", ERAN_AT + Vector3(0, 2, 0), 0)
 	var best: int = g.load_value("defend", "best", 0)
 	if n > best: g.save_value("defend", "best", n)
+	Profile.track(g, "wave")
+	Profile.add_xp(g, 20)
 	var t := "הגל נגמר. לבחור:"
 	for i in 3: t += "\n%d  %s: %s" % [i + 1, UPGRADES[offers[i]][0], UPGRADES[offers[i]][1]]
 	g.show_hint(t, 11)

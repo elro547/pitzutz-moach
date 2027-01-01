@@ -9,6 +9,12 @@ func _ready() -> void:
 	add_child(g)
 	g.stay = true
 	await snap("menu")
+	g._page("opt")
+	await snap("opt", 3)
+	g._page("file")
+	await snap("file", 3)
+	g._page("look")
+	await snap("look", 4)
 	g.net.my_name = "אלרואי"
 	g.net.online = true
 	g.net.players = {1: {"name": "אלרואי", "look": 0}, 2: {"name": "נועה", "look": 1}, 3: {"name": "דניאל", "look": 2}}

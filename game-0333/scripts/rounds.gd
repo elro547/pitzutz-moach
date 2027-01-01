@@ -94,6 +94,8 @@ func press(i: int) -> void:
 
 func on_gap(i: int) -> void:
 	found[i] = true
+	Profile.track(g, "gap")
+	Profile.add_xp(g, 8)
 	g.snd("good", g.pl.global_position + Vector3.UP, -4)
 	g.show_hint("נכון! %s" % things()[i].name, 3)
 	if found.size() == gone.size():
